@@ -49,8 +49,6 @@ Built with React 19, TypeScript, Tailwind CSS v4, and `adhan`, Istiqāmah runs e
 Prerequisites: Node.js 20+ and npm.
 
 ```bash
-git clone <your-repository-url>
-cd Istiqamah
 npm install
 npm run dev
 ```
