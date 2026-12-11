@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Istiqāmah Design System — Architectural Quietude
+ * Two coherent expressions of one mineral neutral spine + one singular accent (Deep Verdigris).
+ */
+:root {
+  /* Daylight Alabaster */
+  --surface-canvas: #f8f8f7;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #f1f1ee;
+  --surface-hover: #eaeae5;
+
+  --border-rule: #e4e4df;
+  --border-strong: #ccccc5;
+
+  --ink-primary: #141413;
+  --ink-secondary: #575753;
+  --ink-faint: #767670;
+
+  /* Singular calibrated accent: Deep Mineral Verdigris */
+  --accent-primary: #135e5c;
+  --accent-primary-hover: #0e4b49;
+  --accent-soft: #e6f0ef;
+  --accent-ink: #f8f8f7;
+
+  /* Restrained tonal semantic cues */
+  --status-warn: #9c4a3b;
+  --status-warn-soft: #f6ebe9;
+  --status-muted-fill: #e7e7e2;
+  --status-muted-ink: #474743;
+
+  --shadow-modal: 0 24px 60px -20px rgba(20, 20, 19, 0.16), 0 0 0 1px rgba(20, 20, 19, 0.04);
+}
+
+.dark {
+  /* Tahajjud Charcoal — calm matte low-glare graphite for pre-dawn and night use */
+  --surface-canvas: #111213;
+  --surface-elevated: #17191a;
+  --surface-subtle: #1d2022;
+  --surface-hover: #25282b;
+
+  --border-rule: #25282a;
+  --border-strong: #373b3e;
+
+  --ink-primary: #ededea;
+  --ink-secondary: #989b99;
+  --ink-faint: #7c807e;
+
+  /* Singular calibrated accent: Moonlit Verdigris */
+  --accent-primary: #4bb0ab;
+  --accent-primary-hover: #5dc0bb;
+  --accent-soft: #162b2b;
+  --accent-ink: #0d1616;
+
+  --status-warn: #d97c6d;
+  --status-warn-soft: #2a1c1a;
+  --status-muted-fill: #242729;
+  --status-muted-ink: #b5b8b6;
+
+  --shadow-modal: 0 28px 70px -18px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-arabic: "IBM Plex Sans Arabic", "Geeza Pro", sans-serif;
+
+  --color-canvas: var(--surface-canvas);
+  --color-surface: var(--surface-elevated);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-hover: var(--surface-hover);
+
+  --color-rule: var(--border-rule);
+  --color-rule-strong: var(--border-strong);
+
+  --color-ink: var(--ink-primary);
+  --color-ink-muted: var(--ink-secondary);
+  --color-ink-faint: var(--ink-faint);
+
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-primary-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+
+  --color-missed: var(--status-warn);
+  --color-missed-soft: var(--status-warn-soft);
+  --color-tone: var(--status-muted-fill);
+  --color-tone-ink: var(--status-muted-ink);
+}
+
+@layer base {
+  html {
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    margin: 0;
+    overscroll-behavior-y: none;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.shadow-modal {
+  box-shadow: var(--shadow-modal);
+}
+
+@keyframes view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-view-enter {
+  animation: view-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Minimal scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
