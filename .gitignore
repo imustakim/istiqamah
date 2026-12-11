@@ -18,6 +18,7 @@ dist
 dist-ssr
 coverage
 .vercel
+.flow/
 *.local
 
 # Editor directories and files
