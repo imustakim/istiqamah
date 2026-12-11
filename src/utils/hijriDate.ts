@@ -14,51 +14,83 @@ export interface HijriDateParts {
   year: number;
 }
 
+interface HijriFormatterPair {
+  longFormatter: Intl.DateTimeFormat;
+  numericFormatter: Intl.DateTimeFormat;
+}
+
+let cachedFormatters: HijriFormatterPair | null | undefined;
+
+function extractHijriParts(
+  date: Date,
+  { longFormatter, numericFormatter }: HijriFormatterPair
+): HijriDateParts | null {
+  const longParts = longFormatter.formatToParts(date);
+  const numericParts = numericFormatter.formatToParts(date);
+
+  const dayStr = longParts.find(p => p.type === 'day')?.value;
+  const monthName = longParts.find(p => p.type === 'month')?.value;
+  const yearStr = longParts.find(p => p.type === 'year')?.value;
+  const monthStr = numericParts.find(p => p.type === 'month')?.value;
+
+  const day = dayStr ? Number.parseInt(dayStr, 10) : Number.NaN;
+  const month = monthStr ? Number.parseInt(monthStr, 10) : Number.NaN;
+  const year = yearStr ? Number.parseInt(yearStr, 10) : Number.NaN;
+
+  if (
+    monthName &&
+    !monthName.includes('Invalid') &&
+    Number.isInteger(day) &&
+    day >= 1 &&
+    day <= 30 &&
+    Number.isInteger(month) &&
+    month >= 1 &&
+    month <= 12 &&
+    Number.isInteger(year) &&
+    year >= 1300 &&
+    year <= 1600
+  ) {
+    return { day, month, monthName, year };
+  }
+  return null;
+}
+
 /**
  * Extracts numeric Hijri parts using formatToParts() and omits the browser's `era` token,
  * preventing the ICU/WebKit bug that renders "BC" instead of "AH" on iOS Safari and Android.
  */
 export function getHijriParts(date: Date): HijriDateParts | null {
+  if (cachedFormatters) {
+    try {
+      return extractHijriParts(date, cachedFormatters);
+    } catch {
+      return null;
+    }
+  }
+  if (cachedFormatters === null) return null;
+
   for (const locale of HIJRI_LOCALES) {
     try {
-      const longParts = new Intl.DateTimeFormat(locale, {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      }).formatToParts(date);
-
-      const numericParts = new Intl.DateTimeFormat(locale, {
-        month: 'numeric'
-      }).formatToParts(date);
-
-      const dayStr = longParts.find(p => p.type === 'day')?.value;
-      const monthName = longParts.find(p => p.type === 'month')?.value;
-      const yearStr = longParts.find(p => p.type === 'year')?.value;
-      const monthStr = numericParts.find(p => p.type === 'month')?.value;
-
-      const day = dayStr ? Number.parseInt(dayStr, 10) : Number.NaN;
-      const month = monthStr ? Number.parseInt(monthStr, 10) : Number.NaN;
-      const year = yearStr ? Number.parseInt(yearStr, 10) : Number.NaN;
-
-      if (
-        monthName &&
-        !monthName.includes('Invalid') &&
-        Number.isInteger(day) &&
-        day >= 1 &&
-        day <= 30 &&
-        Number.isInteger(month) &&
-        month >= 1 &&
-        month <= 12 &&
-        Number.isInteger(year) &&
-        year >= 1300 &&
-        year <= 1600
-      ) {
-        return { day, month, monthName, year };
+      const pair: HijriFormatterPair = {
+        longFormatter: new Intl.DateTimeFormat(locale, {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }),
+        numericFormatter: new Intl.DateTimeFormat(locale, {
+          month: 'numeric'
+        })
+      };
+      const parsed = extractHijriParts(date, pair);
+      if (parsed) {
+        cachedFormatters = pair;
+        return parsed;
       }
     } catch {
       // Try next fallback locale
     }
   }
+  cachedFormatters = null;
   return null;
 }
 
@@ -91,6 +123,7 @@ export interface SunnahFastingCue {
   isMondayOrThursday: boolean;
   isAyyamAlBid: boolean;
   isProhibitedDay: boolean;
+  prohibitedReason?: 'eid-al-fitr' | 'eid-al-adha' | 'ayyam-al-tashriq';
   isRamadan: boolean;
   hijriDay: number | null;
   labels: string[];
@@ -107,9 +140,15 @@ export function getSunnahFastingCue(date: Date): SunnahFastingCue {
   const hijriMonth = parts?.month ?? null;
 
   // Fasting is prohibited on Eid al-Fitr (1 Shawwal) and Eid al-Adha + Ayyam al-Tashriq (10–13 Dhul-Hijjah)
-  const isProhibitedDay =
-    (hijriMonth === 10 && hijriDay === 1) ||
-    (hijriMonth === 12 && hijriDay !== null && hijriDay >= 10 && hijriDay <= 13);
+  const prohibitedReason: SunnahFastingCue['prohibitedReason'] =
+    hijriMonth === 10 && hijriDay === 1
+      ? 'eid-al-fitr'
+      : hijriMonth === 12 && hijriDay === 10
+      ? 'eid-al-adha'
+      : hijriMonth === 12 && hijriDay !== null && hijriDay >= 11 && hijriDay <= 13
+      ? 'ayyam-al-tashriq'
+      : undefined;
+  const isProhibitedDay = Boolean(prohibitedReason);
 
   // Ramadan (month 9) fasts are obligatory (Fard), not voluntary Sunnah recommendations
   const isRamadan = hijriMonth === 9;
@@ -120,6 +159,7 @@ export function getSunnahFastingCue(date: Date): SunnahFastingCue {
       isMondayOrThursday: false,
       isAyyamAlBid: false,
       isProhibitedDay,
+      prohibitedReason,
       isRamadan,
       hijriDay,
       labels: []

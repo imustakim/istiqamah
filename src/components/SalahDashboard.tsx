@@ -27,6 +27,7 @@ import {
   createEmptySalahLog,
   isPrayerCompleted
 } from '../utils/salahUtils';
+import { useTodayKey } from '../hooks/useTodayKey';
 import { QazaTrackerCard } from './QazaTrackerCard';
 import { PauseModeCard } from './PauseModeCard';
 import { RawatibStrip } from './RawatibStrip';
@@ -45,6 +46,7 @@ interface SalahDashboardProps {
   qazaFastsDue: number;
   onUpdateSalahLog: (dateKey: string, log: DailySalahLog) => void;
   onUpdateQazaBank: (bank: QazaBank) => void;
+  onAddQazaToBank: (prayer: ObligatoryPrayerKey, dateKey: string) => void;
   onStartPause: (reason: PauseReason, protectSpiritualHabits: boolean, startDate: string) => void;
   onEndPause: (pauseId: string) => void;
   onDeletePause: (pauseId: string) => void;
@@ -66,6 +68,7 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
   qazaFastsDue,
   onUpdateSalahLog,
   onUpdateQazaBank,
+  onAddQazaToBank,
   onStartPause,
   onEndPause,
   onDeletePause,
@@ -74,7 +77,7 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
   onAdjustQazaFasts,
   onSoundTrigger
 }) => {
-  const [todayKey] = useState<string>(() => formatDateKey(new Date()));
+  const { todayKey, now: todayNow } = useTodayKey();
   const [pickedDateKey, setPickedDateKey] = useState<string | null>(null);
 
   const todayDate = parseDateKey(todayKey);
@@ -98,10 +101,11 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
     ? calculateDailyPrayerTimes(prayerSettings, selectedDate)
     : null;
 
-  const monthDays = getMonthDaysArray(selectedYear, selectedMonth);
+  const monthDays = getMonthDaysArray(selectedYear, selectedMonth, todayNow);
 
   let totalPrayersLogged = 0;
   let totalPrayed = 0;
+  let totalActuallyPrayed = 0;
   let totalJamaah = 0;
   let perfectDays = 0;
   let tahajjudCount = 0;
@@ -126,6 +130,9 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
       if (isPrayerCompleted(status)) {
         totalPrayed++;
         dayCompleted++;
+        if (status !== 'excused') {
+          totalActuallyPrayed++;
+        }
       }
       if (status === 'jamaah') totalJamaah++;
     });
@@ -139,14 +146,15 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
     totalPrayersLogged > 0 ? Math.round((totalPrayed / totalPrayersLogged) * 100) : 0;
 
   const jamaahPercentage =
-    totalPrayed > 0 ? Math.round((totalJamaah / totalPrayed) * 100) : 0;
+    totalActuallyPrayed > 0 ? Math.round((totalJamaah / totalActuallyPrayed) * 100) : 0;
 
   const setStatus = (prayer: ObligatoryPrayerKey, status: PrayerStatus) => {
+    const nextStatus = currentLog[prayer] === status ? 'unlogged' : status;
     onUpdateSalahLog(selectedDateKey, {
       ...currentLog,
-      [prayer]: status
+      [prayer]: nextStatus
     });
-    if (onSoundTrigger && (status === 'completed' || status === 'jamaah')) {
+    if (onSoundTrigger && (nextStatus === 'completed' || nextStatus === 'jamaah')) {
       onSoundTrigger();
     }
   };
@@ -162,20 +170,7 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
   };
 
   const handleBankQaza = (prayer: ObligatoryPrayerKey) => {
-    const current = qazaBank[prayer] || 0;
-    onUpdateQazaBank({
-      ...qazaBank,
-      [prayer]: current + 1,
-      history: [
-        {
-          date: selectedDateKey,
-          prayer,
-          type: 'added',
-          count: 1
-        },
-        ...(qazaBank.history || []).slice(0, 19)
-      ]
-    });
+    onAddQazaToBank(prayer, selectedDateKey);
   };
 
   const formattedSelectedDate = selectedDate.toLocaleDateString('en-US', {
@@ -295,7 +290,7 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
               const log = salahLogs[day.dateKey];
               const isSelected = day.dateKey === selectedDateKey;
               const isToday = day.isToday;
-              const score = getSalahDailyScore(salahLogs, day.dateKey, pausePeriods);
+              const score = getSalahDailyScore(salahLogs, day.dateKey, pausePeriods, todayKey);
               const completedCount = score.completedPrayers;
               const isAllJamaah =
                 Boolean(log) && OBLIGATORY_PRAYER_KEYS.every(k => log?.[k] === 'jamaah');
@@ -308,7 +303,7 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
               } else if (completedCount === 5) {
                 cellTone = 'bg-accent text-accent-ink font-semibold';
               } else if (completedCount >= 3) {
-                cellTone = 'bg-accent/65 text-white font-medium';
+                cellTone = 'bg-accent/75 text-accent-ink font-medium';
               } else if (completedCount > 0) {
                 cellTone = 'bg-accent-soft text-accent';
               }
@@ -492,7 +487,7 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
                       onClick={() => setStatus(key, 'missed')}
                       className={`px-2.5 py-1.5 min-h-[38px] touch-manipulation rounded-md text-xs font-medium border transition-colors ${
                         status === 'missed'
-                          ? 'bg-missed text-white border-missed'
+                          ? 'bg-missed text-missed-ink border-missed'
                           : 'bg-surface/60 text-ink-muted border-rule hover:border-missed/50 hover:text-missed'
                       }`}
                     >

@@ -51,6 +51,7 @@ describe('hijriDate & Sunnah fasting cues', () => {
 
   it('excludes Ramadan, Eid, and Ayyam al-Tashriq (10-13 Dhul-Hijjah) from voluntary Sunnah cues', () => {
     let foundEidFitr = false;
+    let foundEidAdha = false;
     let foundTashriq13 = false;
     let foundRamadan = false;
 
@@ -72,12 +73,21 @@ describe('hijriDate & Sunnah fasting cues', () => {
       if (parts.month === 10 && parts.day === 1) {
         foundEidFitr = true;
         expect(cue.isProhibitedDay).toBe(true);
+        expect(cue.prohibitedReason).toBe('eid-al-fitr');
+        expect(cue.isSunnahDay).toBe(false);
+      }
+
+      if (parts.month === 12 && parts.day === 10) {
+        foundEidAdha = true;
+        expect(cue.isProhibitedDay).toBe(true);
+        expect(cue.prohibitedReason).toBe('eid-al-adha');
         expect(cue.isSunnahDay).toBe(false);
       }
 
       if (parts.month === 12 && parts.day === 13) {
         foundTashriq13 = true;
         expect(cue.isProhibitedDay).toBe(true);
+        expect(cue.prohibitedReason).toBe('ayyam-al-tashriq');
         expect(cue.isAyyamAlBid).toBe(false);
         expect(cue.isSunnahDay).toBe(false);
       }
@@ -85,6 +95,7 @@ describe('hijriDate & Sunnah fasting cues', () => {
 
     expect(foundRamadan).toBe(true);
     expect(foundEidFitr).toBe(true);
+    expect(foundEidAdha).toBe(true);
     expect(foundTashriq13).toBe(true);
   });
 });

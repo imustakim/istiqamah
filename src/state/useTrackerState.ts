@@ -34,11 +34,15 @@ export function useTrackerState() {
       queueMicrotask(() => {
         if (!cancelled) setStorageWarning(true);
       });
+    } else if (storageWarning) {
+      queueMicrotask(() => {
+        if (!cancelled) setStorageWarning(false);
+      });
     }
     return () => {
       cancelled = true;
     };
-  }, [state]);
+  }, [state, storageWarning]);
 
   // Sync theme class on <html> and browser <meta name="theme-color">
   useEffect(() => {
@@ -126,11 +130,14 @@ export function useTrackerState() {
   const updateQazaBank = (bank: QazaBank) =>
     dispatch({ type: 'UPDATE_QAZA_BANK', bank });
 
-  const addQazaToBank = (prayer: ObligatoryPrayerKey) =>
+  const addQazaToBank = (
+    prayer: ObligatoryPrayerKey,
+    dateKey: string = formatDateKey(new Date())
+  ) =>
     dispatch({
       type: 'ADD_QAZA_TO_BANK',
       prayer,
-      dateKey: formatDateKey(new Date())
+      dateKey
     });
 
   const saveHabit = (habit: Habit) => dispatch({ type: 'SAVE_HABIT', habit });

@@ -200,4 +200,46 @@ describe('trackerReducer', () => {
     expect(next.habits.some(h => h.id === 'daily-walk')).toBe(true);
     expect(next.habitLogs['daily-walk']).toEqual({});
   });
+
+  it('sets onboardingCompleted=true and resets filterCategory on RESTORE_BACKUP', () => {
+    const state: AppState = {
+      ...createState(),
+      onboardingCompleted: false,
+      filterCategory: 'Health'
+    };
+    const next = trackerReducer(state, {
+      type: 'RESTORE_BACKUP',
+      payload: {
+        habits: state.habits.slice(0, 1),
+        habitLogs: {},
+        salahLogs: {},
+        qazaBank: { ...INITIAL_QAZA_BANK }
+      }
+    });
+
+    expect(next.onboardingCompleted).toBe(true);
+    expect(next.filterCategory).toBe('all');
+  });
+
+  it('clamps closed pause endDate >= startDate when starting a backdated pause', () => {
+    let state = createState();
+    state = trackerReducer(state, {
+      type: 'START_PAUSE',
+      id: 'p-later',
+      startDate: '2026-12-10',
+      reason: 'travel',
+      protectSpiritualHabits: false
+    });
+
+    state = trackerReducer(state, {
+      type: 'START_PAUSE',
+      id: 'p-earlier',
+      startDate: '2026-12-05',
+      reason: 'illness',
+      protectSpiritualHabits: true
+    });
+
+    const closed = state.pausePeriods?.find(p => p.id === 'p-later');
+    expect(closed?.endDate).toBe('2026-12-10');
+  });
 });

@@ -24,7 +24,7 @@ interface SalahModalProps {
   dateKey: string;
   salahLog: DailySalahLog;
   onUpdateSalah: (dateKey: string, updatedLog: DailySalahLog) => void;
-  onAddQazaToBank?: (prayer: ObligatoryPrayerKey) => void;
+  onAddQazaToBank?: (prayer: ObligatoryPrayerKey, dateKey: string) => void;
 }
 
 const STATUS_OPTIONS: ReadonlyArray<{
@@ -35,7 +35,7 @@ const STATUS_OPTIONS: ReadonlyArray<{
   { key: 'jamaah', label: "Jama'ah", activeClass: 'bg-ink text-canvas border-ink' },
   { key: 'completed', label: 'On Time', activeClass: 'bg-accent text-accent-ink border-accent' },
   { key: 'late', label: 'Late', activeClass: 'bg-tone text-ink border-rule-strong' },
-  { key: 'missed', label: 'Missed', activeClass: 'bg-missed text-white border-missed' },
+  { key: 'missed', label: 'Missed', activeClass: 'bg-missed text-missed-ink border-missed' },
   { key: 'excused', label: 'Excused', activeClass: 'bg-tone text-ink border-rule-strong' }
 ];
 
@@ -59,9 +59,10 @@ export const SalahModal: React.FC<SalahModalProps> = ({
   });
 
   const setPrayerStatus = (prayer: ObligatoryPrayerKey, status: PrayerStatus) => {
+    const nextStatus = currentLog[prayer] === status ? 'unlogged' : status;
     onUpdateSalah(dateKey, {
       ...currentLog,
-      [prayer]: status
+      [prayer]: nextStatus
     });
   };
 
@@ -166,7 +167,7 @@ export const SalahModal: React.FC<SalahModalProps> = ({
                   {currentStatus === 'missed' && onAddQazaToBank && (
                     <button
                       type="button"
-                      onClick={() => onAddQazaToBank(key)}
+                      onClick={() => onAddQazaToBank(key, dateKey)}
                       className="text-[11px] font-medium text-missed hover:underline"
                     >
                       + Add to Qaza

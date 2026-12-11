@@ -2,7 +2,7 @@ import React from 'react';
 import { Check, Plus } from 'lucide-react';
 import { FastingLogs, FastingType } from '../types';
 import { getMonthDaysArray, getMonthName, parseDateKey } from '../utils/dateUtils';
-import { getSunnahFastingCue } from '../utils/hijriDate';
+import { getHijriParts, getSunnahFastingCue } from '../utils/hijriDate';
 
 interface FastingCardProps {
   selectedDateKey: string;
@@ -34,12 +34,19 @@ export const FastingCard: React.FC<FastingCardProps> = ({
   onAdjustQazaFasts
 }) => {
   const selectedDate = parseDateKey(selectedDateKey);
+  const selectedHijriYear = getHijriParts(selectedDate)?.year ?? null;
   const selectedCue = getSunnahFastingCue(selectedDate);
   const currentFast = fastingLogs[selectedDateKey];
 
   const monthDays = getMonthDaysArray(selectedYear, selectedMonth);
   const monthFasts = monthDays.filter(d => Boolean(fastingLogs[d.dateKey])).length;
-  const shawwalFasts = Object.values(fastingLogs).filter(t => t === 'shawwal').length;
+  const shawwalFasts = Object.entries(fastingLogs).filter(([dateKey, type]) => {
+    if (type !== 'shawwal') return false;
+    if (selectedHijriYear !== null) {
+      return getHijriParts(parseDateKey(dateKey))?.year === selectedHijriYear;
+    }
+    return dateKey.startsWith(`${selectedYear}-`);
+  }).length;
 
   const sunnahDaysInMonth = monthDays
     .map(day => ({
@@ -113,7 +120,11 @@ export const FastingCard: React.FC<FastingCardProps> = ({
             </span>
           ) : selectedCue.isProhibitedDay ? (
             <span className="text-[11px] text-missed">
-              Fasting is prohibited on Eid and Ayyam al-Tashriq (10–13 Dhul-Hijjah).
+              {selectedCue.prohibitedReason === 'eid-al-fitr'
+                ? 'Fasting is prohibited on Eid al-Fitr (1 Shawwal).'
+                : selectedCue.prohibitedReason === 'eid-al-adha'
+                ? 'Fasting is prohibited on Eid al-Adha (10 Dhul-Hijjah).'
+                : 'Fasting is prohibited during Ayyam al-Tashriq (11–13 Dhul-Hijjah).'}
             </span>
           ) : selectedCue.isRamadan ? (
             <span className="font-mono text-[11px] text-accent">

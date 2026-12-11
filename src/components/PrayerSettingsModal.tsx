@@ -12,6 +12,8 @@ import {
   calculateDailyPrayerTimes,
   formatPrayerTime
 } from '../utils/prayerTimes';
+import { OBLIGATORY_PRAYER_KEYS } from '../utils/salahUtils';
+import { useTodayKey } from '../hooks/useTodayKey';
 import { Dialog } from './ui/Dialog';
 
 interface PrayerSettingsModalProps {
@@ -28,7 +30,7 @@ export const PrayerSettingsModal: React.FC<PrayerSettingsModalProps> = ({
   onSave
 }) => {
   const titleId = useId();
-  const [today] = useState<Date>(() => new Date());
+  const { now: today } = useTodayKey();
   const [cityQuery, setCityQuery] = useState('');
   const [locationLabel, setLocationLabel] = useState(initialSettings?.locationLabel ?? '');
   const [latInput, setLatInput] = useState(
@@ -331,7 +333,7 @@ export const PrayerSettingsModal: React.FC<PrayerSettingsModalProps> = ({
               Today&apos;s Preview ({locationLabel.trim() || 'Custom'})
             </div>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 text-center font-mono tabular-nums">
-              {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map(key => (
+              {OBLIGATORY_PRAYER_KEYS.map(key => (
                 <div key={key} className="bg-surface rounded-md border border-rule py-1.5 px-1">
                   <div className="text-[10px] font-sans capitalize text-ink-faint">{key}</div>
                   <div className="text-xs font-medium text-ink mt-0.5">

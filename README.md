@@ -6,6 +6,16 @@ Built with React 19, TypeScript, Tailwind CSS v4, and `adhan`, Istiqāmah runs c
 
 ---
 
+## Why Istiqāmah
+
+- **Worship & Everyday Life in One Journal**: Most tools split your day between a prayer-only app and a secular habit tracker. Istiqāmah anchors your day around the five daily prayers while tracking Quran, Adhkar, Qaza, fasting, evening *Muhasabah*, and everyday habits in one place.
+- **Private, Local-First & Open Ownership**: Zero accounts, zero ads, and no cloud database holding sensitive prayer or reflection logs. Prayer times are computed offline on your device, and your full history can be exported anytime as schema-validated JSON or CSV.
+- **Installable Anywhere Without Store Lock-In**: Add directly to your iPhone, Android, or desktop Home Screen as an offline-capable PWA—no app-store download, paywall, or subscription gate.
+- **Calm, Compassionate Consistency (*Mudāwamah*)**: Designed without streak anxiety, noisy badges, or clutter. Features a low-glare dark mode for Fajr and night use, *Skipped* states, and **Pause Mode** to protect your consistency during exemption, travel, or recovery.
+- **Preview Before You Begin**: Opens with sample entries across every view so you can explore the rhythm first, then clear into a clean Daily Salah slate in one tap.
+
+---
+
 ## Core Features
 
 ### Today (Daily Focus & Salah Timeline)

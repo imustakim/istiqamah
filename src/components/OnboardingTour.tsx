@@ -411,7 +411,7 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
             <>
               <button
                 type="button"
-                onClick={() => handleComplete(false)}
+                onClick={onClose}
                 className="px-3 py-2 rounded-lg text-ink-faint hover:text-ink text-xs font-medium touch-manipulation transition-colors"
               >
                 Keep exploring

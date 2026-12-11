@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Check, ChevronLeft, ChevronRight,
   ArrowUpRight, Minus, Plus, Shield
@@ -16,7 +16,7 @@ import {
   PrayerSettings,
   PrayerStatus
 } from '../types';
-import { formatDateKey, calculateHabitStreak, isHabitDoneOnDate } from '../utils/dateUtils';
+import { formatDateKey, calculateHabitStreak, isHabitDoneOnDate, parseDateKey } from '../utils/dateUtils';
 import { formatHijriDate } from '../utils/hijriDate';
 import {
   calculateDailyPrayerTimes,
@@ -30,10 +30,13 @@ import {
   countCompletedPrayers,
   createEmptySalahLog,
   getPauseForDate,
+  hasLoggedObligatoryPrayer,
   isPrayerCompleted
 } from '../utils/salahUtils';
 import { STARTER_HABIT_SUGGESTIONS } from '../utils/storage';
+import { useTodayKey } from '../hooks/useTodayKey';
 import { MuhasabahCard } from './MuhasabahCard';
+import { CategoryFilter } from './ui/CategoryFilter';
 
 interface DailySpeedLogProps {
   habits: Habit[];
@@ -89,19 +92,10 @@ export const DailySpeedLog: React.FC<DailySpeedLogProps> = ({
   onQuickAddHabit
 }) => {
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
-  const [todayKey] = useState<string>(() => formatDateKey(new Date()));
-  const [now, setNow] = useState<Date>(() => new Date());
   const dateKey = formatDateKey(selectedDate);
+  const { todayKey, now } = useTodayKey(prayerSettings ? 30000 : undefined);
   const isToday = dateKey === todayKey;
   const hijriDate = formatHijriDate(selectedDate);
-
-  useEffect(() => {
-    if (!prayerSettings || !isToday) return;
-    const interval = window.setInterval(() => {
-      setNow(new Date());
-    }, 30000);
-    return () => window.clearInterval(interval);
-  }, [prayerSettings, isToday]);
 
   const livePrayer = prayerSettings && isToday ? getLivePrayerStatus(prayerSettings, now) : null;
   const daySchedule = prayerSettings
@@ -124,9 +118,9 @@ export const DailySpeedLog: React.FC<DailySpeedLogProps> = ({
     setSelectedDate(new Date());
   };
 
-  const activePause = getPauseForDate(pausePeriods, dateKey);
+  const activePause = getPauseForDate(pausePeriods, dateKey, todayKey);
   const completedHabitsCount = habits.filter(h =>
-    isHabitDoneOnDate(h, dateKey, habitLogs, salahLogs, pausePeriods)
+    isHabitDoneOnDate(h, dateKey, habitLogs, salahLogs, pausePeriods, todayKey)
   ).length;
   const completionRate =
     habits.length > 0 ? Math.round((completedHabitsCount / habits.length) * 100) : 0;
@@ -134,8 +128,24 @@ export const DailySpeedLog: React.FC<DailySpeedLogProps> = ({
 
   const currentSalah = salahLogs[dateKey] || createEmptySalahLog();
   const salahCompletedCount =
-    activePause && !salahLogs[dateKey] ? 5 : countCompletedPrayers(currentSalah);
+    activePause && !hasLoggedObligatoryPrayer(salahLogs[dateKey])
+      ? 5
+      : countCompletedPrayers(currentSalah);
   const nonSalahHabits = habits.filter(h => !h.isSalah);
+
+  const streakByHabitId = useMemo(() => {
+    const refDate = parseDateKey(todayKey);
+    const map = new Map<string, ReturnType<typeof calculateHabitStreak>>();
+    for (const habit of habits) {
+      if (!habit.isSalah) {
+        map.set(
+          habit.id,
+          calculateHabitStreak(habit, habitLogs, salahLogs, refDate, pausePeriods)
+        );
+      }
+    }
+    return map;
+  }, [habits, habitLogs, salahLogs, todayKey, pausePeriods]);
 
   const handleQuickPrayer = (prayer: ObligatoryPrayerKey, status: PrayerStatus) => {
     onUpdateSalahLog(dateKey, {
@@ -417,7 +427,7 @@ export const DailySpeedLog: React.FC<DailySpeedLogProps> = ({
                         {arabic}
                       </span>
                       {prayerTimeLabel && (
-                        <span className="font-mono text-[11px] text-ink-faint tabular-nums">
+                        <span className="font-mono text-[11px] text-ink-faint tabular-nums whitespace-nowrap">
                           {prayerTimeLabel}
                         </span>
                       )}
@@ -491,36 +501,13 @@ export const DailySpeedLog: React.FC<DailySpeedLogProps> = ({
               </span>
             </div>
 
-            {/* Quiet Category Filter (only when multiple categories exist) */}
-            {categories.length > 1 && (
-              <div className="flex items-center gap-3 overflow-x-auto no-scrollbar text-xs pb-0.5">
-                <button
-                  type="button"
-                  onClick={() => onFilterChange('all')}
-                  className={`whitespace-nowrap touch-manipulation transition-colors ${
-                    filterCategory === 'all'
-                      ? 'text-ink font-medium underline underline-offset-4 decoration-accent'
-                      : 'text-ink-faint hover:text-ink-muted'
-                  }`}
-                >
-                  All ({totalHabitsCount})
-                </button>
-                {categories.map(cat => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => onFilterChange(cat)}
-                    className={`whitespace-nowrap touch-manipulation transition-colors ${
-                      filterCategory === cat
-                        ? 'text-ink font-medium underline underline-offset-4 decoration-accent'
-                        : 'text-ink-faint hover:text-ink-muted'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            )}
+            <CategoryFilter
+              categories={categories}
+              filterCategory={filterCategory}
+              totalHabitsCount={totalHabitsCount}
+              onFilterChange={onFilterChange}
+              className="gap-3"
+            />
           </div>
 
           {nonSalahHabits.length === 0 ? (
@@ -591,7 +578,10 @@ export const DailySpeedLog: React.FC<DailySpeedLogProps> = ({
                 const status = habitLogs[habit.id]?.[dateKey] || 'none';
                 const isDone = status === 'done';
                 const isSkipped = status === 'skipped';
-                const streak = calculateHabitStreak(habit, habitLogs, salahLogs, undefined, pausePeriods);
+                const streak = streakByHabitId.get(habit.id) ?? {
+                  currentStreak: 0,
+                  bestStreak: 0
+                };
 
                 return (
                   <button

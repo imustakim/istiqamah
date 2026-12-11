@@ -1,4 +1,4 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useId, useMemo, useRef, useState } from 'react';
 import {
   Check, Minus, Edit2, Trash2, Crosshair, Shield,
   ArrowUp, ArrowDown, Archive, RotateCcw, ArrowUpDown, X,
@@ -22,9 +22,13 @@ import {
   getSalahDailyScore,
   isHabitDoneOnDate,
   isHabitPausedOnDate,
-  isScheduledDay
+  isPausedUnloggedSalahDay,
+  isScheduledDay,
+  parseDateKey
 } from '../utils/dateUtils';
 import { OBLIGATORY_PRAYER_KEYS } from '../utils/salahUtils';
+import { useTodayKey } from '../hooks/useTodayKey';
+import { CategoryFilter } from './ui/CategoryFilter';
 import { ConfirmDialog } from './ui/ConfirmDialog';
 import { Dialog } from './ui/Dialog';
 import { MonthSwitcher } from './ui/MonthSwitcher';
@@ -307,9 +311,61 @@ export const MonthlyMatrix: React.FC<MonthlyMatrixProps> = ({
     index: number;
   } | null>(null);
 
-  const monthDays = getMonthDaysArray(selectedYear, selectedMonth);
-  const weeks = getMonthWeeks(selectedYear, selectedMonth);
+  const { todayKey, now: todayNow } = useTodayKey();
+  const reorderActive = isReordering && habits.length > 1;
+  const monthDays = getMonthDaysArray(selectedYear, selectedMonth, todayNow);
+  const weeks = getMonthWeeks(selectedYear, selectedMonth, todayNow);
   const hasTodayInMonth = monthDays.some(d => d.isToday);
+
+  const habitMetrics = useMemo(() => {
+    const refDate = parseDateKey(todayKey);
+    const map = new Map<
+      string,
+      {
+        streak: ReturnType<typeof calculateHabitStreak>;
+        stats: ReturnType<typeof getHabitMonthlyStats>;
+      }
+    >();
+    for (const habit of habits) {
+      map.set(habit.id, {
+        streak: calculateHabitStreak(habit, habitLogs, salahLogs, refDate, pausePeriods),
+        stats: getHabitMonthlyStats(
+          habit,
+          habitLogs,
+          salahLogs,
+          selectedYear,
+          selectedMonth,
+          refDate,
+          pausePeriods
+        )
+      });
+    }
+    return map;
+  }, [habits, habitLogs, salahLogs, selectedYear, selectedMonth, todayKey, pausePeriods]);
+
+  const getDailyCompletionRate = (dateKey: string) => {
+    let doneCount = 0;
+    let activeDenominator = 0;
+    for (const habit of habits) {
+      const paused = isHabitPausedOnDate(habit, dateKey, pausePeriods, todayKey);
+      const pausedUnloggedSalah = isPausedUnloggedSalahDay(
+        habit,
+        dateKey,
+        salahLogs,
+        pausePeriods,
+        todayKey
+      );
+      const done =
+        !pausedUnloggedSalah &&
+        isHabitDoneOnDate(habit, dateKey, habitLogs, salahLogs, pausePeriods, todayKey);
+      if (done) doneCount++;
+      if (!(paused && !done) && !pausedUnloggedSalah) {
+        activeDenominator++;
+      }
+    }
+    const denom = activeDenominator > 0 ? activeDenominator : doneCount;
+    return denom > 0 ? Math.min(100, Math.round((doneCount / denom) * 100)) : 0;
+  };
 
   const monthKey = `${selectedYear}-${selectedMonth}`;
   const todayWeekIndex = weeks.findIndex(w => w.hasToday);
@@ -342,9 +398,9 @@ export const MonthlyMatrix: React.FC<MonthlyMatrixProps> = ({
   const getCellMeta = (habit: Habit, day: MonthDayItem) => {
     const status: HabitCompletionStatus = habitLogs[habit.id]?.[day.dateKey] || 'none';
     const isScheduled = isScheduledDay(habit.frequency, day.dayOfWeek);
-    const isPaused = isHabitPausedOnDate(habit, day.dateKey, pausePeriods);
+    const isPaused = isHabitPausedOnDate(habit, day.dateKey, pausePeriods, todayKey);
     const salahScore = habit.isSalah
-      ? getSalahDailyScore(salahLogs, day.dateKey, pausePeriods)
+      ? getSalahDailyScore(salahLogs, day.dateKey, pausePeriods, todayKey)
       : null;
     const daySalahLog = habit.isSalah ? salahLogs[day.dateKey] : undefined;
     const isAllJamaah =
@@ -369,36 +425,13 @@ export const MonthlyMatrix: React.FC<MonthlyMatrixProps> = ({
               onMonthChange={onMonthChange}
             />
 
-            {/* Category Filter Links (only when multiple categories exist) */}
-            {categories.length > 1 && (
-              <div className="flex items-center gap-3.5 overflow-x-auto no-scrollbar text-xs pb-0.5">
-                <button
-                  type="button"
-                  onClick={() => onFilterChange('all')}
-                  className={`whitespace-nowrap touch-manipulation transition-colors ${
-                    filterCategory === 'all'
-                      ? 'text-ink font-medium underline underline-offset-4 decoration-accent'
-                      : 'text-ink-faint hover:text-ink-muted'
-                  }`}
-                >
-                  All ({totalHabitsCount})
-                </button>
-                {categories.map(cat => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => onFilterChange(cat)}
-                    className={`whitespace-nowrap touch-manipulation transition-colors ${
-                      filterCategory === cat
-                        ? 'text-ink font-medium underline underline-offset-4 decoration-accent'
-                        : 'text-ink-faint hover:text-ink-muted'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            )}
+            <CategoryFilter
+              categories={categories}
+              filterCategory={filterCategory}
+              totalHabitsCount={totalHabitsCount}
+              onFilterChange={onFilterChange}
+              className="gap-3.5"
+            />
           </div>
 
           <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 text-xs">
@@ -451,16 +484,16 @@ export const MonthlyMatrix: React.FC<MonthlyMatrixProps> = ({
               {habits.length > 1 && (
                 <button
                   type="button"
-                  aria-pressed={isReordering}
+                  aria-pressed={reorderActive}
                   onClick={() => setIsReordering(prev => !prev)}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium touch-manipulation transition-colors ${
-                    isReordering
+                    reorderActive
                       ? 'bg-ink text-canvas border-ink'
                       : 'border-rule bg-surface/60 hover:border-rule-strong text-ink-muted hover:text-ink'
                   }`}
                 >
                   <ArrowUpDown className="w-3.5 h-3.5" />
-                  <span>{isReordering ? 'Done' : 'Reorder'}</span>
+                  <span>{reorderActive ? 'Done' : 'Reorder'}</span>
                 </button>
               )}
 
@@ -575,22 +608,7 @@ export const MonthlyMatrix: React.FC<MonthlyMatrixProps> = ({
                   {/* Mobile Week Habit Rows */}
                   <div className="divide-y divide-rule border-b border-rule">
                     {habits.map((habit, habitIndex) => {
-                      const streak = calculateHabitStreak(
-                        habit,
-                        habitLogs,
-                        salahLogs,
-                        undefined,
-                        pausePeriods
-                      );
-                      const stats = getHabitMonthlyStats(
-                        habit,
-                        habitLogs,
-                        salahLogs,
-                        selectedYear,
-                        selectedMonth,
-                        undefined,
-                        pausePeriods
-                      );
+                      const metrics = habitMetrics.get(habit.id)!;
 
                       return (
                         <article key={habit.id} className="py-4 first:pt-2 space-y-3">
@@ -598,9 +616,9 @@ export const MonthlyMatrix: React.FC<MonthlyMatrixProps> = ({
                             habit={habit}
                             habitIndex={habitIndex}
                             habitsCount={habits.length}
-                            isReordering={isReordering}
-                            stats={stats}
-                            currentStreak={streak.currentStreak}
+                            isReordering={reorderActive}
+                            stats={metrics.stats}
+                            currentStreak={metrics.streak.currentStreak}
                             onReorderHabit={onReorderHabit}
                             onEditHabit={onEditHabit}
                             onRequestDelete={setHabitPendingDelete}
@@ -681,11 +699,7 @@ export const MonthlyMatrix: React.FC<MonthlyMatrixProps> = ({
                             </div>
                           );
                         }
-                        const doneCount = habits.filter(h =>
-                          isHabitDoneOnDate(h, day.dateKey, habitLogs, salahLogs, pausePeriods)
-                        ).length;
-                        const rate =
-                          habits.length > 0 ? Math.round((doneCount / habits.length) * 100) : 0;
+                        const rate = getDailyCompletionRate(day.dateKey);
 
                         return (
                           <div
@@ -719,22 +733,7 @@ export const MonthlyMatrix: React.FC<MonthlyMatrixProps> = ({
               {mobileLayout === 'month' && (
                 <div className="divide-y divide-rule border-y border-rule">
                   {habits.map((habit, habitIndex) => {
-                    const streak = calculateHabitStreak(
-                      habit,
-                      habitLogs,
-                      salahLogs,
-                      undefined,
-                      pausePeriods
-                    );
-                    const stats = getHabitMonthlyStats(
-                      habit,
-                      habitLogs,
-                      salahLogs,
-                      selectedYear,
-                      selectedMonth,
-                      undefined,
-                      pausePeriods
-                    );
+                    const metrics = habitMetrics.get(habit.id)!;
 
                     return (
                       <article key={habit.id} className="py-4 space-y-3">
@@ -742,9 +741,9 @@ export const MonthlyMatrix: React.FC<MonthlyMatrixProps> = ({
                           habit={habit}
                           habitIndex={habitIndex}
                           habitsCount={habits.length}
-                          isReordering={isReordering}
-                          stats={stats}
-                          currentStreak={streak.currentStreak}
+                          isReordering={reorderActive}
+                          stats={metrics.stats}
+                          currentStreak={metrics.streak.currentStreak}
                           onReorderHabit={onReorderHabit}
                           onEditHabit={onEditHabit}
                           onRequestDelete={setHabitPendingDelete}
@@ -853,22 +852,7 @@ export const MonthlyMatrix: React.FC<MonthlyMatrixProps> = ({
 
                 <tbody className="divide-y divide-rule/80">
                   {habits.map((habit, habitIndex) => {
-                    const streak = calculateHabitStreak(
-                      habit,
-                      habitLogs,
-                      salahLogs,
-                      undefined,
-                      pausePeriods
-                    );
-                    const stats = getHabitMonthlyStats(
-                      habit,
-                      habitLogs,
-                      salahLogs,
-                      selectedYear,
-                      selectedMonth,
-                      undefined,
-                      pausePeriods
-                    );
+                    const { streak, stats } = habitMetrics.get(habit.id)!;
 
                     return (
                       <tr
@@ -878,7 +862,7 @@ export const MonthlyMatrix: React.FC<MonthlyMatrixProps> = ({
                         {/* Solid Opaque Sticky Habit Column */}
                         <td className="px-3.5 py-2.5 sticky left-0 z-20 bg-canvas group-hover:bg-surface-subtle w-[200px] min-w-[200px] max-w-[200px] lg:w-[240px] lg:min-w-[240px] lg:max-w-[240px] border-r border-rule shadow-[4px_0_12px_-6px_rgba(0,0,0,0.12)] dark:shadow-[4px_0_14px_-6px_rgba(0,0,0,0.45)] transition-colors">
                           <div className="flex items-center gap-2.5">
-                            {isReordering && (
+                            {reorderActive && (
                               <div className="flex flex-col gap-0.5 shrink-0">
                                 <button
                                   type="button"
@@ -1025,12 +1009,7 @@ export const MonthlyMatrix: React.FC<MonthlyMatrixProps> = ({
                     </td>
 
                     {monthDays.map(day => {
-                      const doneCount = habits.filter(h =>
-                        isHabitDoneOnDate(h, day.dateKey, habitLogs, salahLogs, pausePeriods)
-                      ).length;
-
-                      const rate =
-                        habits.length > 0 ? Math.round((doneCount / habits.length) * 100) : 0;
+                      const rate = getDailyCompletionRate(day.dateKey);
                       const rateClass =
                         rate >= 80
                           ? 'text-accent font-medium'

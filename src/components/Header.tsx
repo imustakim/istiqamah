@@ -57,7 +57,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   useEffect(() => {
     if (!menuOpen) return;
-    const handlePointerDown = (e: MouseEvent) => {
+    const handlePointerDown = (e: PointerEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setMenuOpen(false);
       }
@@ -65,10 +65,10 @@ export const Header: React.FC<HeaderProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMenuOpen(false);
     };
-    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [menuOpen]);
@@ -92,7 +92,6 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Desktop Primary Tabs */}
         <nav
-          role="tablist"
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-1 h-full"
         >
@@ -102,8 +101,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 key={id}
                 type="button"
-                role="tab"
-                aria-selected={isActive}
+                aria-current={isActive ? 'page' : undefined}
                 onClick={() => onViewChange(id)}
                 className={`relative h-full px-3.5 inline-flex items-center text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
                   isActive ? 'text-ink' : 'text-ink-faint hover:text-ink-muted'
@@ -168,7 +166,7 @@ export const Header: React.FC<HeaderProps> = ({
             {menuOpen && (
               <div
                 role="menu"
-                className="absolute right-0 top-10 z-50 w-56 rounded-xl bg-surface border border-rule shadow-modal py-1.5 text-xs animate-view-enter"
+                className="absolute right-0 top-10 z-50 w-56 max-h-[calc(100dvh-4.5rem)] overflow-y-auto rounded-xl bg-surface border border-rule shadow-modal py-1.5 text-xs animate-view-enter"
               >
                 <button
                   type="button"

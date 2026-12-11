@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Habit, HabitCategory } from './types';
+import { Habit, HabitCategory, ObligatoryPrayerKey } from './types';
 import {
   exportDataAsCSV,
   exportDataAsJSON,
@@ -205,6 +205,12 @@ export function App() {
     completeOnboarding();
   };
 
+  const handleAddQazaToBank = (prayer: ObligatoryPrayerKey, dateKey: string) => {
+    addQazaToBank(prayer, dateKey);
+    const label = prayer.charAt(0).toUpperCase() + prayer.slice(1);
+    showToast(`Added 1 ${label} to Make-Up Prayers (Qaza).`);
+  };
+
   const handleArchiveHabit = (habitId: string, archived: boolean) => {
     const habit = state.habits.find(h => h.id === habitId);
     setHabitArchived(habitId, archived);
@@ -245,13 +251,17 @@ export function App() {
 
   const handleTriggerInstall = async () => {
     if (deferredInstallPrompt) {
-      await deferredInstallPrompt.prompt();
-      const choice = await deferredInstallPrompt.userChoice;
-      if (choice.outcome === 'accepted') {
+      try {
+        await deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          setDeferredInstallPrompt(null);
+          setIsInstallDialogOpen(false);
+        }
+        return;
+      } catch {
         setDeferredInstallPrompt(null);
-        setIsInstallDialogOpen(false);
       }
-      return;
     }
     setIsInstallDialogOpen(true);
   };
@@ -294,6 +304,9 @@ export function App() {
       } catch {
         showToast('Could not parse the selected JSON file.', 'error');
       }
+    };
+    reader.onerror = () => {
+      showToast('Could not read the selected file.', 'error');
     };
     reader.readAsText(file);
     e.target.value = '';
@@ -530,6 +543,7 @@ export function App() {
               qazaFastsDue={state.qazaFastsDue ?? 0}
               onUpdateSalahLog={updateSalahLog}
               onUpdateQazaBank={updateQazaBank}
+              onAddQazaToBank={handleAddQazaToBank}
               onStartPause={(reason, protectSpiritual, startDate) => {
                 startPause(reason, protectSpiritual, startDate);
                 showToast('Pause Mode activated. Streaks are protected.');
@@ -580,7 +594,7 @@ export function App() {
           dateKey={salahModalDateKey}
           salahLog={state.salahLogs[salahModalDateKey] || createEmptySalahLog()}
           onUpdateSalah={updateSalahLog}
-          onAddQazaToBank={addQazaToBank}
+          onAddQazaToBank={handleAddQazaToBank}
         />
       )}
 

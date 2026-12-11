@@ -63,12 +63,18 @@ export const PauseModeCard: React.FC<PauseModeCardProps> = ({
               </div>
               <p className="text-xs text-ink-muted mt-0.5 leading-relaxed">
                 {activePause
-                  ? `Started ${activePause.startDate}. Salah days are excused automatically${
-                      activePause.protectSpiritualHabits
-                        ? ' and Spiritual habit streaks are protected'
-                        : ''
-                    } until you resume.`
-                  : 'Pause Salah and spiritual streaks during menstruation, travel, or illness.'}
+                  ? activePause.reason === 'exemption'
+                    ? `Started ${activePause.startDate}. Salah days are marked excused automatically${
+                        activePause.protectSpiritualHabits
+                          ? ' and Spiritual habit streaks are protected'
+                          : ''
+                      } until you resume.`
+                    : `Started ${activePause.startDate}. Salah and streak metrics stay protected${
+                        activePause.protectSpiritualHabits
+                          ? ' along with Spiritual habit streaks'
+                          : ''
+                      } until you resume.`
+                  : 'Protect streaks during menstruation/postnatal exemption, travel, or recovery.'}
               </p>
             </div>
           </div>

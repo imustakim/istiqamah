@@ -197,4 +197,61 @@ describe('dateUtils', () => {
     expect(feb2026).toHaveLength(4);
     expect(feb2026.flatMap(w => w.days).filter(Boolean)).toHaveLength(28);
   });
+
+  it('preserves Salah streaks without inflating counts when paused log has notes/Nafl only, and respects maxOpenDateKey', () => {
+    const salahHabit = makeHabit({ id: 'salah-daily', isSalah: true });
+    const pauses = [
+      {
+        id: 'p-open',
+        startDate: '2026-12-03',
+        reason: 'exemption' as const,
+        protectSpiritualHabits: true
+      }
+    ];
+    const doneDay = {
+      fajr: 'completed' as const,
+      dhuhr: 'completed' as const,
+      asr: 'completed' as const,
+      maghrib: 'completed' as const,
+      isha: 'completed' as const
+    };
+    const salahLogs: SalahLogs = {
+      '2026-12-01': doneDay,
+      '2026-12-02': doneDay,
+      '2026-12-03': {
+        fajr: 'unlogged',
+        dhuhr: 'unlogged',
+        asr: 'unlogged',
+        maghrib: 'unlogged',
+        isha: 'unlogged',
+        tahajjud: true,
+        notes: 'resting'
+      },
+      '2026-12-04': doneDay
+    };
+
+    const streak = calculateHabitStreak(
+      salahHabit,
+      {},
+      salahLogs,
+      new Date(2026, 11, 4),
+      pauses
+    );
+    expect(streak.currentStreak).toBe(3);
+
+    const stats = getHabitMonthlyStats(
+      salahHabit,
+      {},
+      salahLogs,
+      2026,
+      11,
+      new Date(2026, 11, 4),
+      pauses
+    );
+    expect(stats.completedCount).toBe(3);
+    expect(stats.totalDays).toBe(3);
+
+    expect(getSalahDailyScore(salahLogs, '2026-12-10', pauses, '2026-12-04').isExcused).toBe(false);
+    expect(getSalahDailyScore(salahLogs, '2026-12-04', pauses, '2026-12-04').completedPrayers).toBe(5);
+  });
 });

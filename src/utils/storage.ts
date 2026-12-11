@@ -17,6 +17,7 @@ import {
   PrayerCalculationMethodKey,
   PrayerMadhabKey,
   PrayerSettings,
+  RawatibKey,
   ReflectionState
 } from '../types';
 import { formatDateKey } from './dateUtils';
@@ -82,6 +83,13 @@ const VALID_FASTING_TYPES = new Set<FastingType>([
   'ramadan',
   'shawwal',
   'nafl'
+]);
+const VALID_RAWATIB_KEYS = new Set<RawatibKey>([
+  'fajrBefore',
+  'dhuhrBefore',
+  'dhuhrAfter',
+  'maghribAfter',
+  'ishaAfter'
 ]);
 
 export interface BackupPayload {
@@ -159,7 +167,13 @@ export function validateBackupPayload(data: unknown): data is BackupPayload {
       ) &&
       (dayLog.notes === undefined || typeof dayLog.notes === 'string') &&
       (dayLog.tahajjud === undefined || typeof dayLog.tahajjud === 'boolean') &&
-      (dayLog.duha === undefined || typeof dayLog.duha === 'boolean')
+      (dayLog.duha === undefined || typeof dayLog.duha === 'boolean') &&
+      (dayLog.rawatib === undefined ||
+        (isPlainObject(dayLog.rawatib) &&
+          !hasDangerousKey(dayLog.rawatib) &&
+          Object.entries(dayLog.rawatib).every(
+            ([key, val]) => VALID_RAWATIB_KEYS.has(key as RawatibKey) && typeof val === 'boolean'
+          )))
   );
   if (!salahLogsValid) return false;
 
@@ -242,7 +256,7 @@ export function validateBackupPayload(data: unknown): data is BackupPayload {
 export const DEFAULT_SALAH_HABIT: Habit = {
   id: 'salah-daily',
   name: 'Daily Salah (5 Prayers)',
-  description: 'Fajr, Dhuhr, Asr, Maghrib, Isha with on-time and Jamaah logging',
+  description: "Fajr, Dhuhr, Asr, Maghrib, Isha with on-time and Jama'ah logging",
   category: 'Spiritual',
   color: '#8A6427',
   icon: 'Moon',
@@ -449,14 +463,13 @@ export const INITIAL_QAZA_BANK: QazaBank = {
 };
 
 // Generate rich initial seed logs for the current month so the tracker is lively
-export function generateSeedData(): { habitLogs: HabitLogs; salahLogs: SalahLogs } {
+export function generateSeedData(now: Date = new Date()): { habitLogs: HabitLogs; salahLogs: SalahLogs } {
   const habitLogs: HabitLogs = {};
   const salahLogs: SalahLogs = {};
 
-  const today = new Date();
-  const currentYear = today.getFullYear();
-  const currentMonth = today.getMonth();
-  const currentDay = today.getDate();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+  const currentDay = now.getDate();
 
   INITIAL_HABITS.forEach(h => {
     habitLogs[h.id] = {};
@@ -538,7 +551,7 @@ export function createFreshAppState(now: Date = new Date()): AppState {
 }
 
 export function createSampleAppState(now: Date = new Date()): AppState {
-  const seedData = generateSeedData();
+  const seedData = generateSeedData(now);
   return {
     habits: INITIAL_HABITS.map(habit => ({ ...habit })),
     habitLogs: seedData.habitLogs,
@@ -638,9 +651,12 @@ const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
  * or if their last JSON export is 30+ days old.
  */
 export function needsBackupReminder(
-  state: Pick<AppState, 'lastExportedAt' | 'habitLogs' | 'salahLogs'>,
+  state: Pick<AppState, 'lastExportedAt' | 'habitLogs' | 'salahLogs' | 'onboardingCompleted'>,
   now: Date = new Date()
 ): boolean {
+  if (state.onboardingCompleted === false) {
+    return false;
+  }
   if (state.lastExportedAt) {
     const exportedTime = Date.parse(state.lastExportedAt);
     if (Number.isFinite(exportedTime)) {

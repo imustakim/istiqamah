@@ -1,5 +1,10 @@
 import { Habit, HabitFrequency, HabitLogs, PausePeriod, SalahLogs } from '../types';
-import { OBLIGATORY_PRAYER_KEYS, getPauseForDate, isPrayerCompleted } from './salahUtils';
+import {
+  OBLIGATORY_PRAYER_KEYS,
+  getPauseForDate,
+  hasLoggedObligatoryPrayer,
+  isPrayerCompleted
+} from './salahUtils';
 
 export function formatDateKey(date: Date): string {
   const y = date.getFullYear();
@@ -136,10 +141,11 @@ export function isHabitDoneOnDate(
   dateKey: string,
   habitLogs: HabitLogs,
   salahLogs: SalahLogs,
-  pausePeriods?: readonly PausePeriod[]
+  pausePeriods?: readonly PausePeriod[],
+  maxOpenDateKey?: string
 ): boolean {
   if (habit.isSalah) {
-    return getSalahDailyScore(salahLogs, dateKey, pausePeriods).isPerfect;
+    return getSalahDailyScore(salahLogs, dateKey, pausePeriods, maxOpenDateKey).isPerfect;
   }
   return habitLogs[habit.id]?.[dateKey] === 'done';
 }
@@ -147,21 +153,37 @@ export function isHabitDoneOnDate(
 export function isHabitPausedOnDate(
   habit: Habit,
   dateKey: string,
-  pausePeriods?: readonly PausePeriod[]
+  pausePeriods?: readonly PausePeriod[],
+  maxOpenDateKey?: string
 ): boolean {
-  const pause = getPauseForDate(pausePeriods, dateKey);
+  const pause = getPauseForDate(pausePeriods, dateKey, maxOpenDateKey);
   if (!pause) return false;
   if (habit.isSalah) return true;
   return pause.protectSpiritualHabits && habit.category === 'Spiritual';
+}
+
+export function isPausedUnloggedSalahDay(
+  habit: Habit,
+  dateKey: string,
+  salahLogs: SalahLogs,
+  pausePeriods?: readonly PausePeriod[],
+  maxOpenDateKey?: string
+): boolean {
+  return Boolean(
+    habit.isSalah &&
+      isHabitPausedOnDate(habit, dateKey, pausePeriods, maxOpenDateKey) &&
+      !hasLoggedObligatoryPrayer(salahLogs[dateKey])
+  );
 }
 
 export function isHabitSkippedOnDate(
   habit: Habit,
   dateKey: string,
   habitLogs: HabitLogs,
-  pausePeriods?: readonly PausePeriod[]
+  pausePeriods?: readonly PausePeriod[],
+  maxOpenDateKey?: string
 ): boolean {
-  if (isHabitPausedOnDate(habit, dateKey, pausePeriods)) return true;
+  if (isHabitPausedOnDate(habit, dateKey, pausePeriods, maxOpenDateKey)) return true;
   if (habit.isSalah) return false;
   return habitLogs[habit.id]?.[dateKey] === 'skipped';
 }
@@ -174,8 +196,14 @@ export function calculateHabitStreak(
   referenceDate: Date = new Date(),
   pausePeriods?: readonly PausePeriod[]
 ): { currentStreak: number; bestStreak: number } {
+  const ref = new Date(referenceDate);
+  ref.setHours(0, 0, 0, 0);
+  const todayKey = formatDateKey(ref);
+
   const sourceKeys = habit.isSalah
-    ? Object.keys(salahLogs).filter(k => getSalahDailyScore(salahLogs, k, pausePeriods).isPerfect)
+    ? Object.keys(salahLogs).filter(
+        k => getSalahDailyScore(salahLogs, k, pausePeriods, todayKey).isPerfect
+      )
     : Object.keys(habitLogs[habit.id] || {}).filter(k => habitLogs[habit.id][k] === 'done');
 
   const sortedDoneDates = sourceKeys.sort();
@@ -195,17 +223,16 @@ export function calculateHabitStreak(
 
   while (cursor.getTime() <= latestDate.getTime()) {
     const key = formatDateKey(cursor);
-    const paused = isHabitPausedOnDate(habit, key, pausePeriods);
-    if (habit.isSalah && paused && !salahLogs[key]) {
+    if (isPausedUnloggedSalahDay(habit, key, salahLogs, pausePeriods, todayKey)) {
       // Paused unlogged Salah day preserves streak without artificially inflating it
-    } else if (isHabitDoneOnDate(habit, key, habitLogs, salahLogs, pausePeriods)) {
+    } else if (isHabitDoneOnDate(habit, key, habitLogs, salahLogs, pausePeriods, todayKey)) {
       runningStreak++;
       if (runningStreak > bestStreak) {
         bestStreak = runningStreak;
       }
     } else if (
       isScheduledDay(habit.frequency, cursor.getDay()) &&
-      !isHabitSkippedOnDate(habit, key, habitLogs, pausePeriods)
+      !isHabitSkippedOnDate(habit, key, habitLogs, pausePeriods, todayKey)
     ) {
       runningStreak = 0;
     }
@@ -213,15 +240,11 @@ export function calculateHabitStreak(
   }
 
   // Calculate current streak ending at today (or yesterday if today isn't completed yet)
-  const checkDate = new Date(referenceDate);
-  checkDate.setHours(0, 0, 0, 0);
-  const todayKey = formatDateKey(checkDate);
+  const checkDate = new Date(ref);
 
-  const todayPausedUnloggedSalah =
-    habit.isSalah && isHabitPausedOnDate(habit, todayKey, pausePeriods) && !salahLogs[todayKey];
   if (
-    todayPausedUnloggedSalah ||
-    !isHabitDoneOnDate(habit, todayKey, habitLogs, salahLogs, pausePeriods)
+    isPausedUnloggedSalahDay(habit, todayKey, salahLogs, pausePeriods, todayKey) ||
+    !isHabitDoneOnDate(habit, todayKey, habitLogs, salahLogs, pausePeriods, todayKey)
   ) {
     checkDate.setDate(checkDate.getDate() - 1);
   }
@@ -231,14 +254,13 @@ export function calculateHabitStreak(
 
   while (checkDate.getTime() >= earliestDate.getTime()) {
     const key = formatDateKey(checkDate);
-    const paused = isHabitPausedOnDate(habit, key, pausePeriods);
-    if (habit.isSalah && paused && !salahLogs[key]) {
+    if (isPausedUnloggedSalahDay(habit, key, salahLogs, pausePeriods, todayKey)) {
       // Preserve streak across paused days without incrementing
-    } else if (isHabitDoneOnDate(habit, key, habitLogs, salahLogs, pausePeriods)) {
+    } else if (isHabitDoneOnDate(habit, key, habitLogs, salahLogs, pausePeriods, todayKey)) {
       currentStreak++;
     } else if (
       isScheduledDay(habit.frequency, checkDate.getDay()) &&
-      !isHabitSkippedOnDate(habit, key, habitLogs, pausePeriods)
+      !isHabitSkippedOnDate(habit, key, habitLogs, pausePeriods, todayKey)
     ) {
       break;
     }
@@ -264,6 +286,7 @@ export function getHabitMonthlyStats(
   const daysInMonth = getDaysInMonth(year, monthIndex);
   const ref = new Date(referenceDate);
   ref.setHours(0, 0, 0, 0);
+  const refKey = formatDateKey(ref);
 
   const isCurrentMonth = ref.getFullYear() === year && ref.getMonth() === monthIndex;
   const isFutureMonth =
@@ -276,17 +299,25 @@ export function getHabitMonthlyStats(
   for (let d = 1; d <= daysInMonth; d++) {
     const date = new Date(year, monthIndex, d);
     const key = formatDateKey(date);
-    const isPaused = isHabitPausedOnDate(habit, key, pausePeriods);
-    const isDone = isHabitDoneOnDate(habit, key, habitLogs, salahLogs, pausePeriods);
+    const isPaused = isHabitPausedOnDate(habit, key, pausePeriods, refKey);
+    const isPausedUnloggedSalah = isPausedUnloggedSalahDay(
+      habit,
+      key,
+      salahLogs,
+      pausePeriods,
+      refKey
+    );
+    const isDone =
+      !isPausedUnloggedSalah && isHabitDoneOnDate(habit, key, habitLogs, salahLogs, pausePeriods, refKey);
 
-    if (isDone && !(habit.isSalah && isPaused && !salahLogs[key])) {
+    if (isDone) {
       completedCount++;
     }
     if (
       d <= elapsedLimit &&
       isScheduledDay(habit.frequency, date.getDay()) &&
       !(isPaused && !isDone) &&
-      !(habit.isSalah && isPaused && !salahLogs[key])
+      !isPausedUnloggedSalah
     ) {
       scheduledElapsedDays++;
     }
@@ -314,14 +345,15 @@ export function getHabitMonthlyStats(
 export function getSalahDailyScore(
   salahLogs: SalahLogs,
   dateKey: string,
-  pausePeriods?: readonly PausePeriod[]
+  pausePeriods?: readonly PausePeriod[],
+  maxOpenDateKey?: string
 ): {
   completedPrayers: number;
   isPerfect: boolean;
   isExcused: boolean;
 } {
   const log = salahLogs[dateKey];
-  const pause = getPauseForDate(pausePeriods, dateKey);
+  const pause = getPauseForDate(pausePeriods, dateKey, maxOpenDateKey);
 
   if (!log) {
     if (pause) {
@@ -330,12 +362,11 @@ export function getSalahDailyScore(
     return { completedPrayers: 0, isPerfect: false, isExcused: false };
   }
 
-  const prayers = OBLIGATORY_PRAYER_KEYS.map(key => log[key]);
-  const allUnlogged = prayers.every(p => !p || p === 'unlogged');
-  if (allUnlogged && pause) {
+  if (!hasLoggedObligatoryPrayer(log) && pause) {
     return { completedPrayers: 5, isPerfect: true, isExcused: true };
   }
 
+  const prayers = OBLIGATORY_PRAYER_KEYS.map(key => log[key]);
   // If all are excused
   const allExcused = prayers.every(p => p === 'excused');
   if (allExcused) {
@@ -397,15 +428,22 @@ export function getYearlyHeatmapData(
 
     if (!isFuture) {
       activeHabits.forEach(habit => {
-        const paused = isHabitPausedOnDate(habit, dateKey, pausePeriods);
+        const paused = isHabitPausedOnDate(habit, dateKey, pausePeriods, todayKey);
+        const pausedUnloggedSalah = isPausedUnloggedSalahDay(
+          habit,
+          dateKey,
+          salahLogs,
+          pausePeriods,
+          todayKey
+        );
         const done =
-          isHabitDoneOnDate(habit, dateKey, habitLogs, salahLogs, pausePeriods) &&
-          !(habit.isSalah && paused && !salahLogs[dateKey]);
+          !pausedUnloggedSalah &&
+          isHabitDoneOnDate(habit, dateKey, habitLogs, salahLogs, pausePeriods, todayKey);
 
         if (done) {
           completedCount++;
         }
-        if (isScheduledDay(habit.frequency, dayOfWeek) && !(paused && !done)) {
+        if (isScheduledDay(habit.frequency, dayOfWeek) && !(paused && !done) && !pausedUnloggedSalah) {
           totalCount++;
         }
       });
@@ -472,6 +510,7 @@ export function getWeekdayRhythm(
   const daysInMonth = getDaysInMonth(year, monthIndex);
   const ref = new Date(referenceDate);
   ref.setHours(0, 0, 0, 0);
+  const refKey = formatDateKey(ref);
   const isCurrentMonth = ref.getFullYear() === year && ref.getMonth() === monthIndex;
   const isFutureMonth =
     year > ref.getFullYear() || (year === ref.getFullYear() && monthIndex > ref.getMonth());
@@ -483,12 +522,19 @@ export function getWeekdayRhythm(
     const dow = date.getDay();
 
     habits.forEach(h => {
-      const paused = isHabitPausedOnDate(h, key, pausePeriods);
+      const paused = isHabitPausedOnDate(h, key, pausePeriods, refKey);
+      const pausedUnloggedSalah = isPausedUnloggedSalahDay(
+        h,
+        key,
+        salahLogs,
+        pausePeriods,
+        refKey
+      );
       const done =
-        isHabitDoneOnDate(h, key, habitLogs, salahLogs, pausePeriods) &&
-        !(h.isSalah && paused && !salahLogs[key]);
+        !pausedUnloggedSalah &&
+        isHabitDoneOnDate(h, key, habitLogs, salahLogs, pausePeriods, refKey);
       if (done) buckets[dow].done++;
-      if (isScheduledDay(h.frequency, dow) && !(paused && !done)) {
+      if (isScheduledDay(h.frequency, dow) && !(paused && !done) && !pausedUnloggedSalah) {
         buckets[dow].total++;
       }
     });

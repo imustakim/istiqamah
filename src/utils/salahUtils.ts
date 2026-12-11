@@ -99,6 +99,13 @@ export function isPrayerCompleted(status: PrayerStatus | undefined): boolean {
   );
 }
 
+export function hasLoggedObligatoryPrayer(log?: DailySalahLog): boolean {
+  return Boolean(
+    log &&
+      OBLIGATORY_PRAYER_KEYS.some(key => Boolean(log[key]) && log[key] !== 'unlogged')
+  );
+}
+
 export function createEmptySalahLog(): DailySalahLog {
   return {
     fajr: 'unlogged',
@@ -139,13 +146,16 @@ export function countRawatibRakats(log?: DailySalahLog): number {
 
 export function getPauseForDate(
   pausePeriods: readonly PausePeriod[] | undefined,
-  dateKey: string
+  dateKey: string,
+  maxOpenDateKey?: string
 ): PausePeriod | undefined {
   if (!pausePeriods || pausePeriods.length === 0) return undefined;
   return pausePeriods.find(
     period =>
       dateKey >= period.startDate &&
-      (!period.endDate || dateKey <= period.endDate)
+      (period.endDate
+        ? dateKey <= period.endDate
+        : !maxOpenDateKey || dateKey <= maxOpenDateKey)
   );
 }
 
@@ -209,8 +219,9 @@ export function getPerPrayerBreakdown(
     }
 
     const completed = jamaah + onTime + late + excused;
+    const prayed = jamaah + onTime + late;
     const completionRate = logged > 0 ? Math.round((completed / logged) * 100) : 0;
-    const jamaahRate = completed > 0 ? Math.round((jamaah / completed) * 100) : 0;
+    const jamaahRate = prayed > 0 ? Math.round((jamaah / prayed) * 100) : 0;
 
     return {
       key: prayer.key,

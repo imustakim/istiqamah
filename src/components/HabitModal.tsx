@@ -127,16 +127,17 @@ export const HabitModal: React.FC<HabitModalProps> = ({
         ? Math.min(31, Math.round(parsedTarget))
         : undefined;
 
+    const isSalahHabit = Boolean(initialHabit?.isSalah);
     const newHabit: Habit = {
       id: initialHabit ? initialHabit.id : `habit-${Date.now()}`,
       name: name.trim(),
       description: description.trim(),
-      category,
-      frequency,
+      category: isSalahHabit ? 'Spiritual' : category,
+      frequency: isSalahHabit ? 'daily' : frequency,
       targetPerMonth,
       color,
       icon,
-      isSalah: initialHabit?.isSalah || false,
+      isSalah: isSalahHabit,
       archived: initialHabit?.archived || false,
       createdAt: initialHabit?.createdAt || new Date().toISOString()
     };
@@ -253,9 +254,10 @@ export const HabitModal: React.FC<HabitModalProps> = ({
               </label>
               <select
                 id="habit-category-select"
-                value={category}
+                value={initialHabit?.isSalah ? 'Spiritual' : category}
+                disabled={Boolean(initialHabit?.isSalah)}
                 onChange={e => setCategory(e.target.value as HabitCategory)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-rule bg-surface text-ink text-sm focus:outline-none focus:border-accent"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-rule bg-surface text-ink text-sm focus:outline-none focus:border-accent disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {CATEGORIES.map(cat => (
                   <option key={cat} value={cat}>
@@ -274,15 +276,19 @@ export const HabitModal: React.FC<HabitModalProps> = ({
               </label>
               <select
                 id="habit-frequency-select"
-                value={frequency}
+                value={initialHabit?.isSalah ? 'daily' : frequency}
+                disabled={Boolean(initialHabit?.isSalah)}
                 onChange={e => setFrequency(e.target.value as HabitFrequency)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-rule bg-surface text-ink text-sm focus:outline-none focus:border-accent"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-rule bg-surface text-ink text-sm focus:outline-none focus:border-accent disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <option value="daily">Every Day (Daily)</option>
                 <option value="weekdays">Weekdays Only (Mon–Fri)</option>
                 <option value="weekends">Weekends Only (Sat–Sun)</option>
                 <option value="flexible">Flexible / Custom Monthly Goal</option>
               </select>
+              {initialHabit?.isSalah && (
+                <p className="text-[11px] text-ink-faint">Obligatory daily prayers</p>
+              )}
             </div>
           </div>
 

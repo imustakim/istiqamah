@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTodayKey } from '../../hooks/useTodayKey';
 import { getMonthName } from '../../utils/dateUtils';
 import { formatHijriMonthRange } from '../../utils/hijriDate';
 
@@ -14,7 +15,7 @@ export const MonthSwitcher: React.FC<MonthSwitcherProps> = ({
   selectedYear,
   onMonthChange
 }) => {
-  const [today] = useState<Date>(() => new Date());
+  const { now: today } = useTodayKey();
   const isCurrentMonth =
     today.getMonth() === selectedMonth && today.getFullYear() === selectedYear;
   const hijriRange = formatHijriMonthRange(selectedYear, selectedMonth);

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Habit, HabitLogs, PausePeriod, SalahLogs, QazaBank } from '../types';
 import {
   getHabitMonthlyStats,
@@ -9,9 +9,12 @@ import {
   getYearlyHeatmapData,
   isHabitDoneOnDate,
   isHabitPausedOnDate,
-  isScheduledDay
+  isPausedUnloggedSalahDay,
+  isScheduledDay,
+  parseDateKey
 } from '../utils/dateUtils';
 import { getPerPrayerBreakdown } from '../utils/salahUtils';
+import { useTodayKey } from '../hooks/useTodayKey';
 import { YearlyHeatmap } from './YearlyHeatmap';
 import { MonthSwitcher } from './ui/MonthSwitcher';
 
@@ -38,7 +41,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   onMonthChange,
   onGoToToday
 }) => {
-  const monthDays = getMonthDaysArray(selectedYear, selectedMonth);
+  const { todayKey, now: todayNow } = useTodayKey();
+  const monthDays = getMonthDaysArray(selectedYear, selectedMonth, todayNow);
 
   const habitStats = habits
     .map(h => {
@@ -48,10 +52,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         salahLogs,
         selectedYear,
         selectedMonth,
-        undefined,
+        todayNow,
         pausePeriods
       );
-      const streak = calculateHabitStreak(h, habitLogs, salahLogs, undefined, pausePeriods);
+      const streak = calculateHabitStreak(h, habitLogs, salahLogs, todayNow, pausePeriods);
       return {
         habit: h,
         ...stats,
@@ -100,14 +104,26 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     else weekIndex = 3;
 
     visibleHabits.forEach(h => {
-      const paused = isHabitPausedOnDate(h, day.dateKey, pausePeriods);
+      const paused = isHabitPausedOnDate(h, day.dateKey, pausePeriods, todayKey);
+      const pausedUnloggedSalah = isPausedUnloggedSalahDay(
+        h,
+        day.dateKey,
+        salahLogs,
+        pausePeriods,
+        todayKey
+      );
       const done =
-        isHabitDoneOnDate(h, day.dateKey, habitLogs, salahLogs, pausePeriods) &&
-        !(h.isSalah && paused && !salahLogs[day.dateKey]);
+        !pausedUnloggedSalah &&
+        isHabitDoneOnDate(h, day.dateKey, habitLogs, salahLogs, pausePeriods, todayKey);
       if (done) {
         weeks[weekIndex].done++;
       }
-      if (day.isPastOrToday && isScheduledDay(h.frequency, day.dayOfWeek) && !(paused && !done)) {
+      if (
+        day.isPastOrToday &&
+        isScheduledDay(h.frequency, day.dayOfWeek) &&
+        !(paused && !done) &&
+        !pausedUnloggedSalah
+      ) {
         weeks[weekIndex].total++;
       }
     });
@@ -127,7 +143,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     categoryMap[item.habit.category].done += item.completedCount;
   });
 
-  const prayerDiagnostics = getPerPrayerBreakdown(salahLogs, selectedYear, selectedMonth);
+  const prayerDiagnostics = getPerPrayerBreakdown(salahLogs, selectedYear, selectedMonth, todayNow);
   const loggedPrayers = prayerDiagnostics.filter(p => p.logged > 0);
   const prayerNeedingCare =
     loggedPrayers.length > 0
@@ -140,7 +156,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     salahLogs,
     selectedYear,
     selectedMonth,
-    pausePeriods
+    pausePeriods,
+    todayNow
   );
   const activeWeekdays = weekdayRhythm.filter(d => d.total > 0);
   const strongestDay =
@@ -152,7 +169,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       ? [...activeWeekdays].sort((a, b) => a.rate - b.rate)[0]
       : null;
 
-  const heatmapCells = getYearlyHeatmapData(habits, habitLogs, salahLogs, pausePeriods);
+  const heatmapCells = useMemo(
+    () => getYearlyHeatmapData(habits, habitLogs, salahLogs, pausePeriods, parseDateKey(todayKey)),
+    [habits, habitLogs, salahLogs, pausePeriods, todayKey]
+  );
 
   return (
     <div className="space-y-0">

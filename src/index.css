@@ -29,6 +29,7 @@
   /* Restrained tonal semantic cues */
   --status-warn: #9c4a3b;
   --status-warn-soft: #f6ebe9;
+  --status-warn-ink: #ffffff;
   --status-muted-fill: #e7e7e2;
   --status-muted-ink: #474743;
 
@@ -57,6 +58,7 @@
 
   --status-warn: #d97c6d;
   --status-warn-soft: #2a1c1a;
+  --status-warn-ink: #14120e;
   --status-muted-fill: #242729;
   --status-muted-ink: #b5b8b6;
 
@@ -87,6 +89,7 @@
 
   --color-missed: var(--status-warn);
   --color-missed-soft: var(--status-warn-soft);
+  --color-missed-ink: var(--status-warn-ink);
   --color-tone: var(--status-muted-fill);
   --color-tone-ink: var(--status-muted-ink);
 }

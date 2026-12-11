@@ -27,7 +27,7 @@ export const Toast: React.FC<ToastProps> = ({ toast, onDismiss }) => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 max-w-sm bg-surface text-ink border border-rule-strong rounded-lg shadow-modal px-3.5 py-2.5 flex items-center gap-2.5 animate-view-enter"
+      className="fixed left-4 sm:left-auto right-4 sm:right-6 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-6 z-50 max-w-sm bg-surface text-ink border border-rule-strong rounded-lg shadow-modal px-3.5 py-2.5 flex items-center gap-2.5 animate-view-enter"
     >
       <span
         className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${

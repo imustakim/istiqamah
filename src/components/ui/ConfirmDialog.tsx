@@ -51,7 +51,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           }}
           className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-all active:scale-[0.98] ${
             tone === 'danger'
-              ? 'bg-missed text-white hover:opacity-90'
+              ? 'bg-missed text-missed-ink hover:opacity-90'
               : 'bg-accent text-accent-ink hover:bg-accent-hover'
           }`}
         >

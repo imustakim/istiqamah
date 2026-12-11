@@ -38,7 +38,8 @@ describe('validateBackupPayload', () => {
           dhuhr: 'completed' as const,
           asr: 'completed' as const,
           maghrib: 'completed' as const,
-          isha: 'completed' as const
+          isha: 'completed' as const,
+          rawatib: { fajrBefore: true, dhuhrBefore: false }
         }
       },
       qazaBank: {
@@ -119,6 +120,30 @@ describe('validateBackupPayload', () => {
         },
         qazaBank: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }
       })
+    ).toBe(false);
+    expect(
+      validateBackupPayload({
+        habits: [],
+        habitLogs: {},
+        salahLogs: {
+          '2026-12-01': {
+            fajr: 'completed',
+            dhuhr: 'completed',
+            asr: 'completed',
+            maghrib: 'completed',
+            isha: 'completed',
+            rawatib: { unknownSlot: true }
+          }
+        },
+        qazaBank: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }
+      })
+    ).toBe(false);
+    expect(
+      validateBackupPayload(
+        JSON.parse(
+          '{"habits":[],"habitLogs":{},"salahLogs":{"2026-12-01":{"fajr":"completed","dhuhr":"completed","asr":"completed","maghrib":"completed","isha":"completed","rawatib":{"__proto__":true}}},"qazaBank":{"fajr":0,"dhuhr":0,"asr":0,"maghrib":0,"isha":0}}'
+        )
+      )
     ).toBe(false);
   });
 });
@@ -278,13 +303,27 @@ describe('needsBackupReminder', () => {
       )
     ).toBe(true);
   });
+
+  it('suppresses backup reminder while onboarding is incomplete in sample mode', () => {
+    expect(
+      needsBackupReminder(
+        {
+          lastExportedAt: undefined,
+          onboardingCompleted: false,
+          habitLogs: { h1: { '2026-10-01': 'done' } },
+          salahLogs: {}
+        },
+        now
+      )
+    ).toBe(false);
+  });
 });
 
 describe('createSampleAppState, createFreshAppState & loadAppState', () => {
-  it('creates a populated sample-data first-time state with onboarding pending', () => {
-    const sample = createSampleAppState(new Date(2026, 11, 11));
+  it('creates a populated sample-data first-time state anchored to the provided date', () => {
+    const sample = createSampleAppState(new Date(2026, 5, 15));
     expect(sample.habits.length).toBe(INITIAL_HABITS.length);
-    expect(Object.keys(sample.salahLogs).length).toBeGreaterThan(0);
+    expect(Object.keys(sample.salahLogs).some(k => k.startsWith('2026-06-'))).toBe(true);
     expect(Object.keys(sample.habitLogs['salah-daily'] || {}).length).toBeGreaterThan(0);
     expect(sample.qazaBank.fajr).toBe(INITIAL_QAZA_BANK.fajr);
     expect(sample.onboardingCompleted).toBe(false);

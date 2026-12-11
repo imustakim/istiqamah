@@ -301,7 +301,9 @@ export function trackerReducer(state: AppState, action: TrackerAction): AppState
       const existing = state.pausePeriods || [];
       // Close any previously active pause cleanly before starting a new one
       const closedExisting = existing.map(p =>
-        !p.endDate ? { ...p, endDate: action.startDate } : p
+        !p.endDate
+          ? { ...p, endDate: action.startDate < p.startDate ? p.startDate : action.startDate }
+          : p
       );
       const newPeriod: PausePeriod = {
         id: action.id,
@@ -405,7 +407,9 @@ export function trackerReducer(state: AppState, action: TrackerAction): AppState
         pausePeriods: action.payload.pausePeriods || [],
         prayerSettings: action.payload.prayerSettings ?? state.prayerSettings,
         fastingLogs: action.payload.fastingLogs || {},
-        qazaFastsDue: action.payload.qazaFastsDue ?? 0
+        qazaFastsDue: action.payload.qazaFastsDue ?? 0,
+        filterCategory: 'all',
+        onboardingCompleted: true
       };
 
     case 'RESET_DEMO_DATA':

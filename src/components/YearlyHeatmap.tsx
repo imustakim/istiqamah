@@ -46,7 +46,7 @@ export const YearlyHeatmap: React.FC<YearlyHeatmapProps> = ({ cells }) => {
 
   return (
     <section
-      aria-label="52-week Mudawamah heatmap"
+      aria-label="52-week Mudāwamah heatmap"
       className="py-8 border-b border-rule space-y-4"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">

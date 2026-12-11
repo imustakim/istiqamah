@@ -7,6 +7,7 @@ import {
   getActivePause,
   getPauseForDate,
   getPerPrayerBreakdown,
+  hasLoggedObligatoryPrayer,
   isPrayerCompleted
 } from './salahUtils';
 
@@ -88,5 +89,36 @@ describe('salahUtils', () => {
     expect(fajr.completionRate).toBe(50);
     expect(dhuhr.jamaah).toBe(2);
     expect(dhuhr.jamaahRate).toBe(100);
+  });
+
+  it('excludes excused days from jamaahRate and detects unlogged vs logged obligatory prayers', () => {
+    const noteOnly = { ...createEmptySalahLog(), notes: 'resting', tahajjud: true };
+    expect(hasLoggedObligatoryPrayer(noteOnly)).toBe(false);
+    expect(hasLoggedObligatoryPrayer({ ...noteOnly, fajr: 'completed' })).toBe(true);
+
+    const rows = getPerPrayerBreakdown(
+      {
+        '2026-12-01': {
+          fajr: 'jamaah',
+          dhuhr: 'completed',
+          asr: 'completed',
+          maghrib: 'completed',
+          isha: 'completed'
+        },
+        '2026-12-02': {
+          fajr: 'excused',
+          dhuhr: 'excused',
+          asr: 'excused',
+          maghrib: 'excused',
+          isha: 'excused'
+        }
+      },
+      2026,
+      11,
+      new Date(2026, 11, 2)
+    );
+    const fajr = rows.find(r => r.key === 'fajr')!;
+    expect(fajr.completionRate).toBe(100);
+    expect(fajr.jamaahRate).toBe(100);
   });
 });
