@@ -1,0 +1,68 @@
+# Istiqāmah (استقامة)
+
+**Daily Salah & Habit Companion** — A calm, local-first web application designed to support consistency in daily prayers, Sunnah practices, personal habits, and quiet evening reflection.
+
+Built with React 19, TypeScript, Tailwind CSS v4, and `adhan`, Istiqāmah runs entirely in your browser with offline support and zero accounts, trackers, or cloud storage.
+
+---
+
+## Core Features
+
+### Today (Daily Focus & Salah Timeline)
+- **Five Daily Prayers**: Log Fajr, Dhuhr, Asr, Maghrib, and Isha as *Jama'ah*, *On Time*, *Late*, *Missed*, or *Excused*.
+- **Daily Habits Checklist**: One-tap check-in across your active habits, category filters, and streak counters.
+- **Evening Muhasabah**: Private end-of-day reflection note and heart-state check-in saved alongside your daily log.
+
+### Journal (Monthly Matrix)
+- **Interactive Monthly Grid**: Track habits day-by-day across the entire month with *Done* and *Skipped* states (skipped days protect streaks without falsifying totals).
+- **Custom Rhythm & Monthly Targets**: Daily, weekday, weekend, or flexible goals (`targetPerMonth`), plus drag-free touch reordering and archiving that preserves full history.
+
+### Salah, Qaza, Fasting & Pause Mode
+- **Offline Prayer Times**: Local astronomical calculation via `adhan` supporting 9 calculation methods, Shafi/Hanafi Asr, 22 preset cities, manual coordinates, or opt-in browser geolocation (stored only on your device).
+- **Sunnah & Rawatib**: Track Tahajjud, Duha, and the 12 daily Sunnah Rawatib rak'ahs.
+- **Make-Up Prayers (Qaza)**: Per-prayer counters for Fajr, Dhuhr, Asr, Maghrib, Isha, and Witr with `-1 Made Up` and activity history.
+- **Fasting & Sawm**: Log Sunnah, Qaza, Ramadan, Shawwal (with 6-day progress), and Nafl fasts, with Hijri cues for Mondays, Thursdays, and *Ayyam al-Baid* (13th, 14th, and 15th).
+- **Compassionate Pause Mode**: Pause Salah and spiritual streaks gently during menstruation, travel, or illness without breaking consistency metrics.
+
+### Reflection (Steadfastness & Patterns)
+- **Monthly Steadfastness Overview**: Overall completion rate, active streaks, remaining Qaza prayers, and balanced life dimensions.
+- **Salah Consistency & Weekday Rhythm**: Per-prayer breakdown across statuses and strongest/lightest days of the week.
+- **52-Week Steadfastness Heatmap**: Year-round view of daily consistency.
+
+### Offline-First Mobile PWA & Data Portability
+- **Installable PWA**: Works offline after initial load with iOS Safari and Android/Chromium Home Screen installation support, dynamic Day/Night status bar colors, and persistent storage requests.
+- **Light & Dark Themes**: Daylight Alabaster and low-glare Tahajjud Charcoal themes with subtle, muteable Web Audio confirmation chimes.
+- **Full Ownership of Your Data**: Export and restore JSON backups with schema validation, export your journal as RFC-4180 CSV, and get a gentle 30-day backup reminder.
+- **Desktop Keyboard Shortcuts**: Press `?` to view navigation and quick-action shortcuts (`1`–`4`, `N`, `D`, `Esc`).
+
+---
+
+## Privacy & Local Storage
+
+- **100% Client-Side**: All habits, prayer logs, Qaza counts, reflections, and location coordinates stay inside browser `localStorage`.
+- **Zero Backend or Tracking**: No authentication, no analytics scripts, and no external network calls for prayer calculations (Google Fonts are cached locally by the service worker after initial fetch).
+
+---
+
+## Getting Started
+
+Prerequisites: Node.js 20+ and npm.
+
+```bash
+git clone <your-repository-url>
+cd Istiqamah
+npm install
+npm run dev
+```
+
+### Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start local development server |
+| `npm test` | Run Vitest unit test suite |
+| `npm run lint` | Run `oxlint` static analysis |
+| `npm run build` | Type-check (`tsc -b`) and create production build + PWA assets in `dist/` |
+| `npm run preview` | Preview the production build locally |
+
+---
