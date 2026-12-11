@@ -4,7 +4,7 @@
 
 /*
  * Istiqāmah Design System — Architectural Quietude
- * Two coherent expressions of one mineral neutral spine + one singular accent (Deep Verdigris).
+ * Two coherent expressions of one mineral neutral spine + one singular accent (Cypress Sage).
  */
 :root {
   /* Daylight Alabaster */
@@ -20,10 +20,10 @@
   --ink-secondary: #575753;
   --ink-faint: #767670;
 
-  /* Singular calibrated accent: Deep Mineral Verdigris */
-  --accent-primary: #135e5c;
-  --accent-primary-hover: #0e4b49;
-  --accent-soft: #e6f0ef;
+  /* Singular calibrated accent: Cypress Sage */
+  --accent-primary: #2f5a4b;
+  --accent-primary-hover: #25483c;
+  --accent-soft: #e7efec;
   --accent-ink: #f8f8f7;
 
   /* Restrained tonal semantic cues */
@@ -49,11 +49,11 @@
   --ink-secondary: #989b99;
   --ink-faint: #7c807e;
 
-  /* Singular calibrated accent: Moonlit Verdigris */
-  --accent-primary: #4bb0ab;
-  --accent-primary-hover: #5dc0bb;
-  --accent-soft: #162b2b;
-  --accent-ink: #0d1616;
+  /* Singular calibrated accent: Muted Cypress Sage */
+  --accent-primary: #7fa393;
+  --accent-primary-hover: #90b2a3;
+  --accent-soft: #1b2622;
+  --accent-ink: #101412;
 
   --status-warn: #d97c6d;
   --status-warn-soft: #2a1c1a;
@@ -66,7 +66,7 @@
 @theme {
   --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-arabic: "IBM Plex Sans Arabic", "Geeza Pro", sans-serif;
+  --font-arabic: "Scheherazade New", "Geeza Pro", serif;
 
   --color-canvas: var(--surface-canvas);
   --color-surface: var(--surface-elevated);

@@ -245,7 +245,7 @@ export const INITIAL_HABITS: Habit[] = [
     name: 'Daily Salah (5 Prayers)',
     description: 'Fajr, Dhuhr, Asr, Maghrib, Isha with on-time and Jamaah logging',
     category: 'Spiritual',
-    color: '#135E5C',
+    color: '#2F5A4B',
     icon: 'Moon',
     frequency: 'daily',
     isSalah: true,
