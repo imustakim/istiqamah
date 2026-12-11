@@ -1,0 +1,269 @@
+import { describe, expect, it } from 'vitest';
+import { AppState } from '../types';
+import {
+  INITIAL_HABITS,
+  INITIAL_QAZA_BANK,
+  exportDataAsCSV,
+  generateSeedData,
+  needsBackupReminder,
+  validateBackupPayload
+} from './storage';
+
+describe('validateBackupPayload', () => {
+  it('accepts valid seed backup data including optional archived, targetPerMonth, and witr history', () => {
+    const { habitLogs, salahLogs } = generateSeedData();
+    const payload = {
+      habits: [
+        ...INITIAL_HABITS,
+        {
+          id: 'custom-1',
+          name: 'Weekly Charity',
+          category: 'Spiritual' as const,
+          color: '#1F5E4B',
+          icon: 'Heart',
+          frequency: 'flexible' as const,
+          targetPerMonth: 4,
+          archived: true,
+          createdAt: '2026-12-01'
+        }
+      ],
+      habitLogs,
+      salahLogs,
+      qazaBank: {
+        ...INITIAL_QAZA_BANK,
+        history: [{ date: '2026-12-10', prayer: 'witr' as const, type: 'repaid' as const, count: 2 }]
+      },
+      reflections: {
+        '2026-12-10': {
+          note: 'Alhamdulillah for a calm Fajr',
+          state: 'grateful' as const,
+          updatedAt: '2026-12-10T21:00:00.000Z'
+        }
+      },
+      pausePeriods: [
+        {
+          id: 'pause-1',
+          startDate: '2026-12-01',
+          endDate: '2026-12-04',
+          reason: 'exemption' as const,
+          protectSpiritualHabits: true
+        }
+      ],
+      prayerSettings: {
+        latitude: 43.6532,
+        longitude: -79.3832,
+        locationLabel: 'Toronto',
+        method: 'NorthAmerica' as const,
+        madhab: 'shafi' as const
+      },
+      fastingLogs: {
+        '2026-12-10': 'sunnah' as const
+      },
+      qazaFastsDue: 4
+    };
+
+    expect(validateBackupPayload(payload)).toBe(true);
+  });
+
+  it('rejects malformed payloads safely', () => {
+    expect(validateBackupPayload(null)).toBe(false);
+    expect(validateBackupPayload({ habits: 'bad', habitLogs: {}, salahLogs: {}, qazaBank: {} })).toBe(false);
+    expect(
+      validateBackupPayload({
+        habits: [],
+        habitLogs: { h1: { '2026-12-01': 'invalid-status' } },
+        salahLogs: {},
+        qazaBank: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }
+      })
+    ).toBe(false);
+    expect(
+      validateBackupPayload({
+        habits: [],
+        habitLogs: {},
+        salahLogs: {},
+        qazaBank: { fajr: -2, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }
+      })
+    ).toBe(false);
+    expect(
+      validateBackupPayload(
+        JSON.parse(
+          '{"habits":[],"habitLogs":{"__proto__":{}},"salahLogs":{},"qazaBank":{"fajr":0,"dhuhr":0,"asr":0,"maghrib":0,"isha":0}}'
+        )
+      )
+    ).toBe(false);
+    expect(
+      validateBackupPayload({
+        habits: [],
+        habitLogs: {},
+        salahLogs: {
+          '2026-12-01': {
+            fajr: 'completed',
+            dhuhr: 'completed',
+            asr: 'completed',
+            maghrib: 'completed',
+            isha: 'completed',
+            notes: 123
+          }
+        },
+        qazaBank: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }
+      })
+    ).toBe(false);
+  });
+});
+
+describe('exportDataAsCSV', () => {
+  it('exports sorted chronological rows with RFC-4180 escaping for notes and habit names', () => {
+    const state: AppState = {
+      habits: [
+        {
+          id: 'h1',
+          name: 'Quran, Pages',
+          category: 'Spiritual',
+          color: '#135E5C',
+          icon: 'BookOpen',
+          frequency: 'daily',
+          createdAt: '2026-11-01'
+        },
+        {
+          id: 'h2',
+          name: 'Walk "Outside"',
+          category: 'Fitness',
+          color: '#6D6A5E',
+          icon: 'Footprints',
+          frequency: 'daily',
+          archived: true,
+          createdAt: '2026-11-01'
+        }
+      ],
+      habitLogs: {
+        h1: { '2026-12-02': 'done', '2026-12-01': 'skipped' },
+        h2: { '2026-12-02': 'none' }
+      },
+      salahLogs: {
+        '2026-12-02': {
+          fajr: 'jamaah',
+          dhuhr: 'completed',
+          asr: 'late',
+          maghrib: 'completed',
+          isha: 'missed',
+          tahajjud: true,
+          duha: false,
+          rawatib: { fajrBefore: true, dhuhrBefore: true }
+        }
+      },
+      qazaBank: { ...INITIAL_QAZA_BANK },
+      reflections: {
+        '2026-12-01': {
+          note: 'Focused, "calm"\nnext line',
+          state: 'peaceful',
+          updatedAt: '2026-12-01T21:00:00Z'
+        }
+      },
+      fastingLogs: {
+        '2026-12-02': 'sunnah'
+      },
+      selectedMonth: 11,
+      selectedYear: 2026,
+      activeView: 'today',
+      filterCategory: 'all',
+      soundEnabled: true,
+      theme: 'dark'
+    };
+
+    const csv = exportDataAsCSV(state);
+    const lines = csv.split('\n');
+    expect(lines[0]).toBe(
+      'Date,Fajr,Dhuhr,Asr,Maghrib,Isha,Tahajjud,Duha,Rawatib,Fasting,Reflection State,Reflection Note,"Quran, Pages","Walk ""Outside"" (Archived)"'
+    );
+    // Chronological: 2026-12-01 comes first, with escaped multi-line quoted note
+    expect(csv).toContain(
+      '2026-12-01,unlogged,unlogged,unlogged,unlogged,unlogged,no,no,0/12,,peaceful,"Focused, ""calm""\nnext line",skipped,none'
+    );
+    expect(csv).toContain(
+      '2026-12-02,jamaah,completed,late,completed,missed,yes,no,6/12,sunnah,,,done,none'
+    );
+  });
+
+  it('neutralizes spreadsheet formula prefixes in exported notes and habit names', () => {
+    const state: AppState = {
+      habits: [
+        {
+          id: 'h1',
+          name: '+DangerousHabit',
+          category: 'Spiritual',
+          color: '#135E5C',
+          icon: 'BookOpen',
+          frequency: 'daily',
+          createdAt: '2026-12-01'
+        }
+      ],
+      habitLogs: { h1: { '2026-12-01': 'done' } },
+      salahLogs: {},
+      qazaBank: { ...INITIAL_QAZA_BANK },
+      reflections: {
+        '2026-12-01': {
+          note: '=SUM(A1:A2)',
+          updatedAt: '2026-12-01T21:00:00Z'
+        }
+      },
+      selectedMonth: 11,
+      selectedYear: 2026,
+      activeView: 'today',
+      filterCategory: 'all',
+      soundEnabled: true,
+      theme: 'dark'
+    };
+
+    const csv = exportDataAsCSV(state);
+    expect(csv.split('\n')[0]).toContain("'+DangerousHabit");
+    expect(csv).toContain("'=SUM(A1:A2)");
+  });
+});
+
+describe('needsBackupReminder', () => {
+  const now = new Date(2026, 11, 15, 12, 0, 0);
+
+  it('checks lastExportedAt against the 30-day threshold when present', () => {
+    const fiveDaysAgo = new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000).toISOString();
+    const thirtyOneDaysAgo = new Date(now.getTime() - 31 * 24 * 60 * 60 * 1000).toISOString();
+
+    expect(
+      needsBackupReminder({ lastExportedAt: fiveDaysAgo, habitLogs: {}, salahLogs: {} }, now)
+    ).toBe(false);
+    expect(
+      needsBackupReminder({ lastExportedAt: thirtyOneDaysAgo, habitLogs: {}, salahLogs: {} }, now)
+    ).toBe(true);
+  });
+
+  it('falls back to earliest logged date when never exported', () => {
+    expect(
+      needsBackupReminder(
+        {
+          lastExportedAt: undefined,
+          habitLogs: { h1: { '2026-12-05': 'done' } },
+          salahLogs: {}
+        },
+        now
+      )
+    ).toBe(false);
+
+    expect(
+      needsBackupReminder(
+        {
+          lastExportedAt: undefined,
+          habitLogs: {},
+          salahLogs: {
+            '2026-11-10': {
+              fajr: 'completed',
+              dhuhr: 'completed',
+              asr: 'completed',
+              maghrib: 'completed',
+              isha: 'completed'
+            }
+          }
+        },
+        now
+      )
+    ).toBe(true);
+  });
+});
