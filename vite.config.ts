@@ -15,7 +15,7 @@ export default defineConfig({
         name: 'Istiqāmah — Daily Salah & Habit Companion',
         short_name: 'Istiqāmah',
         description:
-          'A calm, local-first companion for daily Salah, Sunnah practices, personal habits, and steadfast consistency.',
+          'A calm, local-first companion for consistent daily worship, Sunnah practices, and personal habits.',
         start_url: '/',
         scope: '/',
         display: 'standalone',

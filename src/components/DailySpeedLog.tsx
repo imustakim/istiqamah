@@ -202,8 +202,8 @@ export const DailySpeedLog: React.FC<DailySpeedLogProps> = ({
         </div>
 
         {/* Monospace Completion Readout */}
-        <div className="flex items-end justify-between md:justify-end gap-6">
-          <div className="min-w-[164px] md:text-right">
+        <div className="flex items-end justify-between md:justify-end gap-4 sm:gap-6">
+          <div className="flex-1 sm:flex-none sm:min-w-[164px] md:text-right">
             <div className="flex items-baseline md:justify-end gap-1.5 font-mono tabular-nums">
               <span className="text-3xl font-normal tracking-tight text-ink leading-none">
                 {String(completedHabitsCount).padStart(2, '0')}
@@ -213,7 +213,7 @@ export const DailySpeedLog: React.FC<DailySpeedLogProps> = ({
                 {completionRate}%
               </span>
             </div>
-            <div className="w-40 h-[2px] bg-rule rounded-full overflow-hidden mt-2.5">
+            <div className="w-full max-w-[160px] h-[2px] bg-rule rounded-full overflow-hidden mt-2.5 md:ml-auto">
               <div
                 className="h-full bg-accent transition-all duration-300"
                 style={{ width: `${completionRate}%` }}
@@ -361,7 +361,7 @@ export const DailySpeedLog: React.FC<DailySpeedLogProps> = ({
                       {statusNote && (
                         <span
                           className={`text-[11px] mr-1 ${
-                            isMissed ? 'text-missed font-medium' : 'text-ink-faint'
+                            isMissed ? 'text-missed font-medium' : 'hidden sm:inline text-ink-faint'
                           }`}
                         >
                           {statusNote}
@@ -374,7 +374,7 @@ export const DailySpeedLog: React.FC<DailySpeedLogProps> = ({
                         onClick={() =>
                           handleQuickPrayer(prayerKey, isCompleted ? 'unlogged' : 'completed')
                         }
-                        className={`h-8 px-2.5 rounded-md text-xs font-medium inline-flex items-center gap-1 transition-all active:scale-[0.97] ${
+                        className={`h-9 px-2.5 rounded-md text-xs font-medium touch-manipulation inline-flex items-center gap-1 transition-all active:scale-[0.97] ${
                           isCompleted
                             ? 'bg-accent text-accent-ink'
                             : 'border border-rule bg-surface/60 text-ink-muted hover:text-ink hover:border-rule-strong'
@@ -392,7 +392,7 @@ export const DailySpeedLog: React.FC<DailySpeedLogProps> = ({
                         onClick={() =>
                           handleQuickPrayer(prayerKey, isJamaah ? 'completed' : 'jamaah')
                         }
-                        className={`w-8 h-8 rounded-md text-xs font-mono font-medium inline-flex items-center justify-center transition-all active:scale-[0.97] ${
+                        className={`w-9 h-9 rounded-md text-xs font-mono font-medium touch-manipulation inline-flex items-center justify-center transition-all active:scale-[0.97] ${
                           isJamaah
                             ? 'bg-ink text-canvas'
                             : 'border border-rule bg-surface/60 text-ink-muted hover:text-ink hover:border-rule-strong'
@@ -426,11 +426,11 @@ export const DailySpeedLog: React.FC<DailySpeedLogProps> = ({
             </div>
 
             {/* Quiet Category Filter */}
-            <div className="flex items-center gap-3 overflow-x-auto text-xs pb-0.5">
+            <div className="flex items-center gap-3 overflow-x-auto no-scrollbar text-xs pb-0.5">
               <button
                 type="button"
                 onClick={() => onFilterChange('all')}
-                className={`whitespace-nowrap transition-colors ${
+                className={`whitespace-nowrap touch-manipulation transition-colors ${
                   filterCategory === 'all'
                     ? 'text-ink font-medium underline underline-offset-4 decoration-accent'
                     : 'text-ink-faint hover:text-ink-muted'
@@ -443,7 +443,7 @@ export const DailySpeedLog: React.FC<DailySpeedLogProps> = ({
                   key={cat}
                   type="button"
                   onClick={() => onFilterChange(cat)}
-                  className={`whitespace-nowrap transition-colors ${
+                  className={`whitespace-nowrap touch-manipulation transition-colors ${
                     filterCategory === cat
                       ? 'text-ink font-medium underline underline-offset-4 decoration-accent'
                       : 'text-ink-faint hover:text-ink-muted'

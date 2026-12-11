@@ -70,7 +70,7 @@ export const OBLIGATORY_PRAYERS: readonly PrayerMetadata[] = [
     label: 'Isha',
     arabic: 'العشاء',
     fardRakats: '4 Fard',
-    fullRakats: '4 Fard + 2 Sunnah + 3 Witr',
+    fullRakats: '4 Fard + 2 Sunnah + Witr',
     timeHint: 'Nightfall'
   }
 ];

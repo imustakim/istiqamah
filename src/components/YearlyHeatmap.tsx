@@ -46,14 +46,19 @@ export const YearlyHeatmap: React.FC<YearlyHeatmapProps> = ({ cells }) => {
 
   return (
     <section
-      aria-label="365-day steadfastness heatmap"
+      aria-label="52-week Mudawamah heatmap"
       className="py-8 border-b border-rule space-y-4"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h3 className="text-base font-medium text-ink">
-            52-Week Steadfastness
-          </h3>
+          <div className="flex items-baseline gap-2.5">
+            <h3 className="text-base font-medium text-ink">
+              52-Week Mudāwamah
+            </h3>
+            <span className="font-arabic text-base text-ink-muted leading-none">
+              مداومة
+            </span>
+          </div>
           <p className="font-mono text-xs text-ink-muted mt-0.5 tabular-nums">
             {loggedDays} active days · {strongDays} days at 80%+ consistency
           </p>
@@ -66,11 +71,11 @@ export const YearlyHeatmap: React.FC<YearlyHeatmapProps> = ({ cells }) => {
           <span className="w-2.5 h-2.5 rounded-[2px] bg-accent/40" />
           <span className="w-2.5 h-2.5 rounded-[2px] bg-accent/70" />
           <span className="w-2.5 h-2.5 rounded-[2px] bg-accent" />
-          <span>Steadfast</span>
+          <span>Consistent</span>
         </div>
       </div>
 
-      <div className="overflow-x-auto pb-1">
+      <div className="overflow-x-auto overscroll-x-contain pb-1">
         <div className="inline-flex flex-col gap-1.5 min-w-max">
           <div className="flex items-center gap-[3px] pl-7 font-mono text-[10px] text-ink-faint">
             {monthLabels.map((label, idx) => (

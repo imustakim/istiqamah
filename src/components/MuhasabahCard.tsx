@@ -83,7 +83,7 @@ export const MuhasabahCard: React.FC<MuhasabahCardProps> = ({
           rows={3}
           value={note}
           onChange={e => updateReflection(e.target.value, selectedState)}
-          placeholder="Quiet evening reflection — what went well today, and what deserves gentleness tomorrow..."
+          placeholder="Quiet evening reflection — what went well today, and what to carry into tomorrow..."
           className="w-full px-3.5 py-2.5 rounded-lg border border-rule bg-surface/60 text-sm text-ink placeholder:text-ink-faint leading-relaxed resize-y focus:outline-none focus:bg-surface focus:border-accent transition-colors"
         />
       </div>

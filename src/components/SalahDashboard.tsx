@@ -208,9 +208,9 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
       {/* Open 4-Column Typographic Metric Strip */}
       <section
         aria-label="Monthly Salah overview"
-        className="border-y border-rule grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-rule"
+        className="border-y border-rule grid grid-cols-2 lg:grid-cols-4 gap-px bg-rule"
       >
-        <div className="py-5 px-2 sm:px-5">
+        <div className="bg-canvas py-4 sm:py-5 px-3 sm:px-5">
           <div className="font-mono text-[10px] uppercase tracking-wider text-ink-faint">
             Salah Completion
           </div>
@@ -222,7 +222,7 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
           </div>
         </div>
 
-        <div className="py-5 px-2 sm:px-5">
+        <div className="bg-canvas py-4 sm:py-5 px-3 sm:px-5">
           <div className="font-mono text-[10px] uppercase tracking-wider text-ink-faint">
             In Jama&apos;ah
           </div>
@@ -234,7 +234,7 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
           </div>
         </div>
 
-        <div className="py-5 px-2 sm:px-5">
+        <div className="bg-canvas py-4 sm:py-5 px-3 sm:px-5">
           <div className="font-mono text-[10px] uppercase tracking-wider text-ink-faint">
             5/5 Days
           </div>
@@ -246,7 +246,7 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
           </div>
         </div>
 
-        <div className="py-5 px-2 sm:px-5">
+        <div className="bg-canvas py-4 sm:py-5 px-3 sm:px-5">
           <div className="font-mono text-[10px] uppercase tracking-wider text-ink-faint">
             Sunnah &amp; Nafl
           </div>
@@ -320,7 +320,7 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
                   onClick={() => setPickedDateKey(day.dateKey)}
                   aria-label={`${day.dateKey}: ${score.isExcused ? 'Excused' : `${completedCount} of 5 prayers`}`}
                   aria-pressed={isSelected}
-                  className={`py-2 px-1 rounded-md text-[11px] font-mono flex flex-col items-center justify-center transition-all relative tabular-nums ${cellTone} ${
+                  className={`min-h-[42px] py-2 px-1 rounded-md text-[11px] font-mono touch-manipulation flex flex-col items-center justify-center transition-all relative tabular-nums ${cellTone} ${
                     isSelected
                       ? 'ring-2 ring-ink ring-offset-2 ring-offset-canvas z-10'
                       : ''
@@ -451,7 +451,7 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
                       type="button"
                       aria-pressed={status === 'jamaah'}
                       onClick={() => setStatus(key, 'jamaah')}
-                      className={`px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors ${
+                      className={`px-2.5 py-1.5 min-h-[38px] touch-manipulation rounded-md text-xs font-medium border transition-colors ${
                         status === 'jamaah'
                           ? 'bg-ink text-canvas border-ink'
                           : 'bg-surface/60 text-ink-muted border-rule hover:border-rule-strong hover:text-ink'
@@ -464,7 +464,7 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
                       type="button"
                       aria-pressed={status === 'completed'}
                       onClick={() => setStatus(key, 'completed')}
-                      className={`px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors ${
+                      className={`px-2.5 py-1.5 min-h-[38px] touch-manipulation rounded-md text-xs font-medium border transition-colors ${
                         status === 'completed'
                           ? 'bg-accent text-accent-ink border-accent'
                           : 'bg-surface/60 text-ink-muted border-rule hover:border-rule-strong hover:text-ink'
@@ -477,7 +477,7 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
                       type="button"
                       aria-pressed={status === 'late'}
                       onClick={() => setStatus(key, 'late')}
-                      className={`px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors ${
+                      className={`px-2.5 py-1.5 min-h-[38px] touch-manipulation rounded-md text-xs font-medium border transition-colors ${
                         status === 'late'
                           ? 'bg-tone text-ink border-rule-strong'
                           : 'bg-surface/60 text-ink-muted border-rule hover:border-rule-strong hover:text-ink'
@@ -490,7 +490,7 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
                       type="button"
                       aria-pressed={status === 'missed'}
                       onClick={() => setStatus(key, 'missed')}
-                      className={`px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors ${
+                      className={`px-2.5 py-1.5 min-h-[38px] touch-manipulation rounded-md text-xs font-medium border transition-colors ${
                         status === 'missed'
                           ? 'bg-missed text-white border-missed'
                           : 'bg-surface/60 text-ink-muted border-rule hover:border-missed/50 hover:text-missed'
@@ -504,7 +504,7 @@ export const SalahDashboard: React.FC<SalahDashboardProps> = ({
                       aria-pressed={status === 'excused'}
                       onClick={() => setStatus(key, 'excused')}
                       title="Legitimate exemption (preserves streaks)"
-                      className={`px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors ${
+                      className={`px-2.5 py-1.5 min-h-[38px] touch-manipulation rounded-md text-xs font-medium border transition-colors ${
                         status === 'excused'
                           ? 'bg-tone text-ink border-rule-strong'
                           : 'bg-surface/60 text-ink-muted border-rule hover:border-rule-strong hover:text-ink'

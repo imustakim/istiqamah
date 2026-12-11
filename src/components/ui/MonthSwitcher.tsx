@@ -47,7 +47,7 @@ export const MonthSwitcher: React.FC<MonthSwitcherProps> = ({
           type="button"
           onClick={handlePrev}
           aria-label="Previous month"
-          className="p-1.5 rounded-md border border-rule bg-surface/60 hover:bg-surface-hover hover:border-rule-strong text-ink-muted hover:text-ink transition-colors active:scale-[0.97]"
+          className="w-9 h-9 rounded-md border border-rule bg-surface/60 hover:bg-surface-hover hover:border-rule-strong text-ink-muted hover:text-ink flex items-center justify-center touch-manipulation transition-colors active:scale-[0.97]"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -60,7 +60,7 @@ export const MonthSwitcher: React.FC<MonthSwitcherProps> = ({
           type="button"
           onClick={handleNext}
           aria-label="Next month"
-          className="p-1.5 rounded-md border border-rule bg-surface/60 hover:bg-surface-hover hover:border-rule-strong text-ink-muted hover:text-ink transition-colors active:scale-[0.97]"
+          className="w-9 h-9 rounded-md border border-rule bg-surface/60 hover:bg-surface-hover hover:border-rule-strong text-ink-muted hover:text-ink flex items-center justify-center touch-manipulation transition-colors active:scale-[0.97]"
         >
           <ChevronRight className="w-4 h-4" />
         </button>

@@ -169,12 +169,12 @@ export const SalahModal: React.FC<SalahModalProps> = ({
                       onClick={() => onAddQazaToBank(key)}
                       className="text-[11px] font-medium text-missed hover:underline"
                     >
-                      + Bank as Qaza
+                      + Add to Qaza
                     </button>
                   )}
                 </div>
 
-                <div className="grid grid-cols-5 gap-1.5">
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
                   {STATUS_OPTIONS.map(opt => {
                     const isSelected = currentStatus === opt.key;
                     return (
@@ -183,7 +183,7 @@ export const SalahModal: React.FC<SalahModalProps> = ({
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => setPrayerStatus(key, opt.key)}
-                        className={`py-2 px-1 rounded-md text-[11px] font-medium border text-center transition-colors ${
+                        className={`py-2 px-1.5 min-h-[38px] touch-manipulation rounded-md text-[11px] font-medium border text-center transition-colors ${
                           isSelected
                             ? opt.activeClass
                             : 'bg-surface text-ink-muted border-rule hover:border-rule-strong hover:text-ink'
@@ -219,7 +219,7 @@ export const SalahModal: React.FC<SalahModalProps> = ({
               <div>
                 <div className="font-medium text-xs text-ink flex items-center gap-1.5">
                   <Moon className="w-3.5 h-3.5" />
-                  <span>Tahajjud (Qiyam)</span>
+                  <span>Tahajjud (Qiyam al-Layl)</span>
                 </div>
                 <div className="text-[11px] text-ink-faint mt-0.5">Night prayer before Fajr</div>
               </div>

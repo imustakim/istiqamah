@@ -237,7 +237,7 @@ export const HabitModal: React.FC<HabitModalProps> = ({
                 type="text"
                 value={description}
                 onChange={e => setDescription(e.target.value)}
-                placeholder="e.g. Read 1 Rub' with quiet reflection after Fajr"
+                placeholder="e.g. Read 1 Rub' al-Hizb (~2.5 pages) after Fajr"
                 className="w-full px-3.5 py-2.5 rounded-lg border border-rule bg-surface text-ink placeholder:text-ink-faint text-sm focus:outline-none focus:border-accent"
               />
             </div>

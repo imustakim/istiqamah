@@ -156,7 +156,7 @@ export const QazaTrackerCard: React.FC<QazaTrackerCardProps> = ({
         </div>
 
         {activeTab === 'bank' ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border border-rule rounded-lg divide-y sm:divide-y-0 sm:divide-x divide-rule overflow-hidden">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-rule border border-rule rounded-lg overflow-hidden">
             {QAZA_PRAYERS.map(({ key, label, arabic }) => {
               const count = qazaBank[key] || 0;
               const isZero = count === 0;
@@ -165,7 +165,7 @@ export const QazaTrackerCard: React.FC<QazaTrackerCardProps> = ({
                 <div
                   key={key}
                   className={`p-4 flex flex-col justify-between gap-3 ${
-                    isZero ? 'bg-accent-soft/25' : 'bg-transparent'
+                    isZero ? 'bg-surface-subtle/80' : 'bg-canvas'
                   }`}
                 >
                   <div>
@@ -191,7 +191,7 @@ export const QazaTrackerCard: React.FC<QazaTrackerCardProps> = ({
                       type="button"
                       onClick={() => handleAdjust(key, -1)}
                       disabled={isZero}
-                      className={`w-full py-1.5 px-2 rounded-md text-xs font-medium transition-all active:scale-[0.98] ${
+                      className={`w-full py-1.5 px-2 min-h-[36px] touch-manipulation rounded-md text-xs font-medium transition-all active:scale-[0.98] ${
                         isZero
                           ? 'bg-surface-subtle text-ink-faint cursor-not-allowed'
                           : 'bg-accent hover:bg-accent-hover text-accent-ink'
@@ -204,7 +204,7 @@ export const QazaTrackerCard: React.FC<QazaTrackerCardProps> = ({
                       <button
                         type="button"
                         onClick={() => handleAdjust(key, 1)}
-                        className="flex-1 py-1 px-1 rounded border border-rule bg-surface/60 hover:border-rule-strong text-ink-muted hover:text-ink text-[11px] inline-flex items-center justify-center gap-0.5 transition-colors"
+                        className="flex-1 py-1.5 px-1 min-h-[34px] touch-manipulation rounded border border-rule bg-surface/60 hover:border-rule-strong text-ink-muted hover:text-ink text-[11px] inline-flex items-center justify-center gap-0.5 transition-colors"
                         title="Add 1 missed prayer"
                       >
                         <Plus className="w-3 h-3" />
@@ -213,7 +213,7 @@ export const QazaTrackerCard: React.FC<QazaTrackerCardProps> = ({
                       <button
                         type="button"
                         onClick={() => handleAdjust(key, 5)}
-                        className="py-1 px-1.5 rounded border border-rule bg-surface/60 hover:border-rule-strong text-ink-muted hover:text-ink text-[11px] transition-colors"
+                        className="py-1.5 px-2 min-h-[34px] touch-manipulation rounded border border-rule bg-surface/60 hover:border-rule-strong text-ink-muted hover:text-ink text-[11px] transition-colors"
                         title="Add 5 missed prayers"
                       >
                         +5
@@ -222,7 +222,7 @@ export const QazaTrackerCard: React.FC<QazaTrackerCardProps> = ({
                         type="button"
                         onClick={() => handleAdjust(key, -5)}
                         disabled={count < 5}
-                        className="py-1 px-1.5 rounded border border-rule bg-surface/60 hover:border-rule-strong text-ink-muted hover:text-ink text-[11px] disabled:opacity-35 transition-colors"
+                        className="py-1.5 px-2 min-h-[34px] touch-manipulation rounded border border-rule bg-surface/60 hover:border-rule-strong text-ink-muted hover:text-ink text-[11px] disabled:opacity-35 transition-colors"
                         title="Mark 5 prayers made up"
                       >
                         -5

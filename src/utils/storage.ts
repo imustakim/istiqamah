@@ -254,7 +254,7 @@ export const INITIAL_HABITS: Habit[] = [
   {
     id: 'quran-recitation',
     name: 'Quran Recitation & Tadabbur',
-    description: 'Read at least 1 Rub\' / 4 pages with contemplation',
+    description: "Read at least 1 Rub' al-Hizb (~2.5 pages) with reflection",
     category: 'Spiritual',
     color: '#2A6F6D',
     icon: 'BookOpen',
@@ -264,7 +264,7 @@ export const INITIAL_HABITS: Habit[] = [
   {
     id: 'morning-evening-adhkar',
     name: 'Morning & Evening Adhkar',
-    description: 'Recite morning and evening fortress of the believer supplications',
+    description: 'Recite morning and evening Adhkar (remembrances)',
     category: 'Spiritual',
     color: '#3F6C7A',
     icon: 'Sparkles',

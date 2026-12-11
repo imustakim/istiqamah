@@ -1,6 +1,6 @@
 # Istiqāmah (استقامة)
 
-**Daily Salah & Habit Companion** — A calm, local-first web application designed to support consistency in daily prayers, Sunnah practices, personal habits, and quiet evening reflection.
+**Daily Salah & Habit Companion** — A calm, local-first web application designed to support consistency (*Mudāwamah*) in daily prayers, Sunnah practices, personal habits, and evening reflection.
 
 Built with React 19, TypeScript, Tailwind CSS v4, and `adhan`, Istiqāmah runs client-side in your browser with offline support and zero accounts or cloud user storage.
 
@@ -21,13 +21,13 @@ Built with React 19, TypeScript, Tailwind CSS v4, and `adhan`, Istiqāmah runs c
 - **Offline Prayer Times**: Local astronomical calculation via `adhan` supporting 9 calculation methods, Shafi/Hanafi Asr, 22 preset cities, manual coordinates, or opt-in browser geolocation (stored only on your device).
 - **Sunnah & Rawatib**: Track Tahajjud, Duha, and the 12 daily Sunnah Rawatib rak'ahs.
 - **Make-Up Prayers (Qaza)**: Per-prayer counters for Fajr, Dhuhr, Asr, Maghrib, Isha, and Witr with `-1 Made Up` and activity history.
-- **Fasting & Sawm**: Log Sunnah, Qaza, Ramadan, Shawwal (with 6-day progress), and Nafl fasts, with Hijri cues for Mondays, Thursdays, and *Ayyam al-Baid* (13th, 14th, and 15th).
-- **Compassionate Pause Mode**: Pause Salah and spiritual streaks gently during menstruation, travel, or illness without breaking consistency metrics.
+- **Fasting & Sawm**: Log Sunnah, Qaza, Ramadan, Shawwal (with 6-day progress), and Nafl fasts, with Hijri cues for Mondays, Thursdays, and *Ayyam al-Bid* (13th, 14th, and 15th — excluding Eid and *Ayyam al-Tashriq*).
+- **Compassionate Pause Mode**: Pause Salah and spiritual streaks during menstruation, travel, or illness without breaking consistency metrics.
 
-### Reflection (Steadfastness & Patterns)
-- **Monthly Steadfastness Overview**: Overall completion rate, active streaks, remaining Qaza prayers, and balanced life dimensions.
+### Reflection (Mudāwamah & Patterns)
+- **Monthly Mudāwamah Overview**: Overall completion rate, active streaks, remaining Qaza prayers, and breakdown by category.
 - **Salah Consistency & Weekday Rhythm**: Per-prayer breakdown across statuses and strongest/lightest days of the week.
-- **52-Week Steadfastness Heatmap**: Year-round view of daily consistency.
+- **52-Week Mudāwamah Heatmap**: Year-round view of daily continuity.
 
 ### Offline-First Mobile PWA & Data Portability
 - **Installable PWA**: Works offline after initial load with iOS Safari and Android/Chromium Home Screen installation support, dynamic Day/Night status bar colors, and persistent storage requests.

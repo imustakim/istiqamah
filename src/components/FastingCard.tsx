@@ -84,7 +84,7 @@ export const FastingCard: React.FC<FastingCardProps> = ({
               type="button"
               disabled={qazaFastsDue === 0}
               onClick={() => onAdjustQazaFasts(-1)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-accent hover:bg-accent-hover disabled:bg-surface-subtle disabled:text-ink-faint text-accent-ink text-xs font-medium transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] touch-manipulation rounded-md bg-accent hover:bg-accent-hover disabled:bg-surface-subtle disabled:text-ink-faint text-accent-ink text-xs font-medium transition-colors"
             >
               <span>-1 Made Up</span>
             </button>
@@ -93,7 +93,7 @@ export const FastingCard: React.FC<FastingCardProps> = ({
               onClick={() => onAdjustQazaFasts(1)}
               aria-label="Add 1 missed Qaza fast"
               title="Add 1 Qaza fast"
-              className="p-1.5 rounded-md border border-rule bg-surface/60 hover:border-rule-strong text-ink-muted hover:text-ink transition-colors"
+              className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center touch-manipulation rounded-md border border-rule bg-surface/60 hover:border-rule-strong text-ink-muted hover:text-ink transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -107,11 +107,19 @@ export const FastingCard: React.FC<FastingCardProps> = ({
           <span className="text-xs text-ink-muted">
             Log for <span className="font-mono text-ink tabular-nums">{selectedDateKey}</span>
           </span>
-          {selectedCue.isSunnahDay && (
+          {selectedCue.isSunnahDay ? (
             <span className="font-mono text-[11px] text-accent">
               {selectedCue.labels.join(' · ')}
             </span>
-          )}
+          ) : selectedCue.isProhibitedDay ? (
+            <span className="text-[11px] text-missed">
+              Fasting is prohibited on Eid and Ayyam al-Tashriq (10–13 Dhul-Hijjah).
+            </span>
+          ) : selectedCue.isRamadan ? (
+            <span className="font-mono text-[11px] text-accent">
+              Ramadan · Obligatory fast
+            </span>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -140,8 +148,11 @@ export const FastingCard: React.FC<FastingCardProps> = ({
       {/* Sunnah Fasting Days in Month */}
       {sunnahDaysInMonth.length > 0 && (
         <div className="pt-2 space-y-2">
-          <div className="font-mono text-[10px] uppercase tracking-wider text-ink-faint">
-            Sunnah Fasting Days · Mon · Thu · Ayyam al-Baid
+          <div className="font-mono text-[10px] uppercase tracking-wider text-ink-faint flex items-baseline gap-1.5 flex-wrap">
+            <span>Sunnah Fasting Days · Mon · Thu · Ayyam al-Bid</span>
+            <span className="font-arabic text-xs normal-case tracking-normal text-ink-muted">
+              أيام البيض
+            </span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {sunnahDaysInMonth.map(({ day, cue }) => {
@@ -153,10 +164,10 @@ export const FastingCard: React.FC<FastingCardProps> = ({
                   type="button"
                   onClick={() => onSelectDate(day.dateKey)}
                   title={`${day.dateKey}: ${cue.labels.join(', ')}`}
-                  className={`px-2.5 py-1 rounded-md border text-[11px] font-mono inline-flex items-center gap-1.5 transition-colors tabular-nums ${
+                  className={`px-2.5 py-1.5 min-h-[34px] touch-manipulation rounded-md border text-[11px] font-mono inline-flex items-center gap-1.5 transition-colors tabular-nums ${
                     logged
                       ? 'bg-accent text-accent-ink border-accent'
-                      : cue.isAyyamAlBaid
+                      : cue.isAyyamAlBid
                       ? 'bg-accent-soft text-accent border-accent/25'
                       : 'bg-surface/60 border-rule text-ink-muted hover:border-rule-strong hover:text-ink'
                   } ${isSelected ? 'ring-1 ring-ink' : ''}`}
@@ -164,7 +175,7 @@ export const FastingCard: React.FC<FastingCardProps> = ({
                   <span>
                     {day.dayNameShort} {day.dayNumber}
                   </span>
-                  {cue.isAyyamAlBaid && cue.hijriDay && (
+                  {cue.isAyyamAlBid && cue.hijriDay && (
                     <span className="text-[10px] opacity-80">({cue.hijriDay})</span>
                   )}
                   {logged && <Check className="w-3 h-3" />}

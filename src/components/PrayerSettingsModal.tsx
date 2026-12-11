@@ -330,7 +330,7 @@ export const PrayerSettingsModal: React.FC<PrayerSettingsModalProps> = ({
             <div className="font-mono text-[10px] uppercase tracking-wider text-ink-faint">
               Today&apos;s Preview ({locationLabel.trim() || 'Custom'})
             </div>
-            <div className="grid grid-cols-5 gap-2 text-center font-mono tabular-nums">
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 text-center font-mono tabular-nums">
               {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map(key => (
                 <div key={key} className="bg-surface rounded-md border border-rule py-1.5 px-1">
                   <div className="text-[10px] font-sans capitalize text-ink-faint">{key}</div>

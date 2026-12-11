@@ -167,9 +167,14 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-8 border-y border-rule pt-7">
         <div className="lg:col-span-5 flex flex-col justify-between gap-4">
           <div>
-            <span className="font-mono text-[10px] uppercase tracking-widest text-accent font-medium">
-              Monthly Steadfastness
-            </span>
+            <div className="flex items-baseline gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-accent font-medium">
+                Monthly Mudāwamah
+              </span>
+              <span className="font-arabic text-sm text-ink-muted leading-none">
+                مداومة
+              </span>
+            </div>
             <div className="mt-2.5 flex items-baseline gap-3 font-mono tabular-nums">
               <span className="text-5xl sm:text-6xl font-light tracking-tighter text-ink leading-none">
                 {overallConsistency}%
@@ -251,9 +256,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             </h3>
             <p className="text-xs text-ink-muted mt-0.5">
               {prayerNeedingCare && prayerNeedingCare.completionRate < 100
-                ? `${prayerNeedingCare.label} has the most room for gentleness this month (${prayerNeedingCare.completionRate}%).`
+                ? `${prayerNeedingCare.label} needs the most care this month (${prayerNeedingCare.completionRate}%).`
                 : loggedPrayers.length > 0
-                ? 'All logged prayers are steady across the day.'
+                ? 'All logged prayers are consistent across the day.'
                 : `Log daily prayers in ${getMonthName(selectedMonth)} to see patterns.`}
             </p>
           </div>
@@ -391,10 +396,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         </section>
       </div>
 
-      {/* 52-Week Steadfastness Heatmap */}
+      {/* 52-Week Mudawamah Heatmap */}
       <YearlyHeatmap cells={heatmapCells} />
 
-      {/* Weekly Rhythm & Life Dimensions */}
+      {/* Weekly Rhythm & Category Balance */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 py-8 border-b border-rule">
         <section className="space-y-4">
           <div>
@@ -435,9 +440,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
         <section className="space-y-4 lg:border-l lg:border-rule lg:pl-10">
           <div>
-            <h3 className="text-base font-medium text-ink">Life Dimensions</h3>
+            <h3 className="text-base font-medium text-ink">By Category</h3>
             <p className="text-xs text-ink-muted mt-0.5">
-              Balance across spiritual, health, learning, and daily categories
+              Consistency across each area of your daily life
             </p>
           </div>
 
@@ -464,20 +469,20 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         </section>
       </div>
 
-      {/* Habit Steadiness */}
+      {/* Habit Continuity */}
       <section className="pt-8 space-y-4">
         <div>
           <h3 className="text-base font-medium text-ink">
-            Habit Steadiness
+            Habit Continuity
           </h3>
           <p className="text-xs text-ink-muted mt-0.5">
-            From your steadiest habits to those needing gentle care
+            From your most consistent habits to those needing care
           </p>
         </div>
 
         {sortedByRate.length === 0 ? (
           <div className="py-8 text-center text-xs text-ink-faint">
-            Add habits to view your monthly steadiness.
+            Add habits to view your monthly continuity.
           </div>
         ) : (
           <div className="divide-y divide-rule border-y border-rule">

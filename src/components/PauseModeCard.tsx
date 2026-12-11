@@ -68,7 +68,7 @@ export const PauseModeCard: React.FC<PauseModeCardProps> = ({
                         ? ' and Spiritual habit streaks are protected'
                         : ''
                     } until you resume.`
-                  : 'Pause Salah and spiritual streaks gently during menstruation, travel, or illness.'}
+                  : 'Pause Salah and spiritual streaks during menstruation, travel, or illness.'}
               </p>
             </div>
           </div>
