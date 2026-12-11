@@ -24,6 +24,7 @@ interface AnalyticsViewProps {
   selectedMonth: number;
   selectedYear: number;
   onMonthChange: (month: number, year: number) => void;
+  onGoToToday?: () => void;
 }
 
 export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
@@ -34,7 +35,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   pausePeriods,
   selectedMonth,
   selectedYear,
-  onMonthChange
+  onMonthChange,
+  onGoToToday
 }) => {
   const monthDays = getMonthDaysArray(selectedYear, selectedMonth);
 
@@ -155,12 +157,30 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   return (
     <div className="space-y-0">
       {/* Top Month Switcher */}
-      <div className="pb-6">
+      <div className="pb-6 space-y-4">
         <MonthSwitcher
           selectedMonth={selectedMonth}
           selectedYear={selectedYear}
           onMonthChange={onMonthChange}
         />
+
+        {totalCompletions === 0 && loggedPrayers.length === 0 && (
+          <div className="border-t border-rule pt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted">
+            <span>
+              Your Mudāwamah patterns and 52-week continuity will build here as you record daily
+              prayers and habits.
+            </span>
+            {onGoToToday && (
+              <button
+                type="button"
+                onClick={onGoToToday}
+                className="font-medium text-accent hover:underline shrink-0 touch-manipulation"
+              >
+                Go to Today
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Asymmetric Hero Metric Band */}

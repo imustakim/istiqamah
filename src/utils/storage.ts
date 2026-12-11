@@ -239,18 +239,88 @@ export function validateBackupPayload(data: unknown): data is BackupPayload {
   return true;
 }
 
-export const INITIAL_HABITS: Habit[] = [
+export const DEFAULT_SALAH_HABIT: Habit = {
+  id: 'salah-daily',
+  name: 'Daily Salah (5 Prayers)',
+  description: 'Fajr, Dhuhr, Asr, Maghrib, Isha with on-time and Jamaah logging',
+  category: 'Spiritual',
+  color: '#2F5A4B',
+  icon: 'Moon',
+  frequency: 'daily',
+  isSalah: true,
+  createdAt: '2026-01-01'
+};
+
+export const EMPTY_QAZA_BANK: QazaBank = {
+  fajr: 0,
+  dhuhr: 0,
+  asr: 0,
+  maghrib: 0,
+  isha: 0,
+  witr: 0,
+  history: []
+};
+
+export interface StarterHabitSuggestion {
+  id: string;
+  name: string;
+  description: string;
+  category: HabitCategory;
+  color: string;
+  icon: string;
+  frequency: HabitFrequency;
+}
+
+export const STARTER_HABIT_SUGGESTIONS: readonly StarterHabitSuggestion[] = [
   {
-    id: 'salah-daily',
-    name: 'Daily Salah (5 Prayers)',
-    description: 'Fajr, Dhuhr, Asr, Maghrib, Isha with on-time and Jamaah logging',
+    id: 'quran-recitation',
+    name: 'Quran Recitation & Tadabbur',
+    description: "Read at least 1 Rub' al-Hizb (~2.5 pages) with reflection",
     category: 'Spiritual',
-    color: '#2F5A4B',
-    icon: 'Moon',
-    frequency: 'daily',
-    isSalah: true,
-    createdAt: '2026-01-01'
+    color: '#2A6F6D',
+    icon: 'BookOpen',
+    frequency: 'daily'
   },
+  {
+    id: 'morning-evening-adhkar',
+    name: 'Morning & Evening Adhkar',
+    description: 'Recite morning and evening Adhkar (remembrances)',
+    category: 'Spiritual',
+    color: '#3F6C7A',
+    icon: 'Sparkles',
+    frequency: 'daily'
+  },
+  {
+    id: 'reading-books',
+    name: 'Read 20 Pages',
+    description: 'Beneficial reading, Islamic knowledge, or study',
+    category: 'Learning',
+    color: '#526B5D',
+    icon: 'BookMarked',
+    frequency: 'daily'
+  },
+  {
+    id: 'daily-walk',
+    name: 'Daily Walk / Movement',
+    description: '20–30 minutes of brisk walking or mobility',
+    category: 'Fitness',
+    color: '#7C5D4F',
+    icon: 'Footprints',
+    frequency: 'daily'
+  },
+  {
+    id: 'hydration-water',
+    name: 'Hydrate 2.5L Water',
+    description: 'Stay consistently hydrated through the day',
+    category: 'Health',
+    color: '#5B6472',
+    icon: 'Droplets',
+    frequency: 'daily'
+  }
+];
+
+export const INITIAL_HABITS: Habit[] = [
+  DEFAULT_SALAH_HABIT,
   {
     id: 'quran-recitation',
     name: 'Quran Recitation & Tadabbur',
@@ -443,6 +513,30 @@ export function generateSeedData(): { habitLogs: HabitLogs; salahLogs: SalahLogs
   return { habitLogs, salahLogs };
 }
 
+export function createFreshAppState(now: Date = new Date()): AppState {
+  const salahHabit: Habit = {
+    ...DEFAULT_SALAH_HABIT,
+    createdAt: formatDateKey(now)
+  };
+  return {
+    habits: [salahHabit],
+    habitLogs: { [salahHabit.id]: {} },
+    salahLogs: {},
+    qazaBank: { ...EMPTY_QAZA_BANK, history: [] },
+    reflections: {},
+    pausePeriods: [],
+    fastingLogs: {},
+    qazaFastsDue: 0,
+    selectedMonth: now.getMonth(),
+    selectedYear: now.getFullYear(),
+    activeView: 'today',
+    filterCategory: 'all',
+    soundEnabled: true,
+    theme: 'dark',
+    onboardingCompleted: false
+  };
+}
+
 export function loadAppState(): AppState {
   try {
     const serialized = localStorage.getItem(STORAGE_KEY);
@@ -474,7 +568,10 @@ export function loadAppState(): AppState {
           filterCategory: typeof meta.filterCategory === 'string' ? meta.filterCategory : 'all',
           soundEnabled: typeof meta.soundEnabled === 'boolean' ? meta.soundEnabled : true,
           theme: meta.theme === 'light' || meta.theme === 'dark' ? meta.theme : 'dark',
-          lastExportedAt: typeof meta.lastExportedAt === 'string' ? meta.lastExportedAt : undefined
+          lastExportedAt: typeof meta.lastExportedAt === 'string' ? meta.lastExportedAt : undefined,
+          // Returning users with pre-existing localStorage data skip first-time onboarding
+          onboardingCompleted:
+            typeof meta.onboardingCompleted === 'boolean' ? meta.onboardingCompleted : true
         };
       }
     }
@@ -482,26 +579,8 @@ export function loadAppState(): AppState {
     console.error('Failed to load state from localStorage', e);
   }
 
-  // Fallback to fresh seed data
-  const today = new Date();
-  const { habitLogs, salahLogs } = generateSeedData();
-
-  return {
-    habits: INITIAL_HABITS,
-    habitLogs,
-    salahLogs,
-    qazaBank: INITIAL_QAZA_BANK,
-    reflections: {},
-    pausePeriods: [],
-    fastingLogs: {},
-    qazaFastsDue: 0,
-    selectedMonth: today.getMonth(),
-    selectedYear: today.getFullYear(),
-    activeView: 'today',
-    filterCategory: 'all',
-    soundEnabled: true,
-    theme: 'dark'
-  };
+  // First-time launch: clean slate with Daily Salah ready and zero clutter
+  return createFreshAppState();
 }
 
 export function saveAppState(state: AppState): boolean {

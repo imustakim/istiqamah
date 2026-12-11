@@ -55,6 +55,8 @@ export type TrackerAction =
   | { type: 'SET_FASTING_LOG'; dateKey: string; fastingType: FastingType | null }
   | { type: 'ADJUST_QAZA_FASTS'; delta: number }
   | { type: 'RECORD_EXPORT'; exportedAt: string }
+  | { type: 'COMPLETE_ONBOARDING' }
+  | { type: 'ADD_HABITS_BATCH'; habits: Habit[] }
   | { type: 'RESTORE_BACKUP'; payload: BackupPayload }
   | {
       type: 'RESET_DEMO_DATA';
@@ -366,6 +368,32 @@ export function trackerReducer(state: AppState, action: TrackerAction): AppState
         lastExportedAt: action.exportedAt
       };
 
+    case 'COMPLETE_ONBOARDING':
+      return {
+        ...state,
+        onboardingCompleted: true
+      };
+
+    case 'ADD_HABITS_BATCH': {
+      if (action.habits.length === 0) return state;
+      const existingIds = new Set(state.habits.map(h => h.id));
+      const additions = action.habits.filter(h => !existingIds.has(h.id));
+      if (additions.length === 0) return state;
+
+      const updatedLogs: HabitLogs = { ...state.habitLogs };
+      additions.forEach(h => {
+        if (!updatedLogs[h.id]) {
+          updatedLogs[h.id] = {};
+        }
+      });
+
+      return {
+        ...state,
+        habits: [...state.habits, ...additions],
+        habitLogs: updatedLogs
+      };
+    }
+
     case 'RESTORE_BACKUP':
       return {
         ...state,
@@ -393,7 +421,8 @@ export function trackerReducer(state: AppState, action: TrackerAction): AppState
         qazaFastsDue: 0,
         selectedMonth: action.month,
         selectedYear: action.year,
-        filterCategory: 'all'
+        filterCategory: 'all',
+        onboardingCompleted: true
       };
   }
 }

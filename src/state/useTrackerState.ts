@@ -11,9 +11,8 @@ import {
 } from '../types';
 import {
   BackupPayload,
-  INITIAL_HABITS,
-  INITIAL_QAZA_BANK,
-  generateSeedData,
+  DEFAULT_SALAH_HABIT,
+  EMPTY_QAZA_BANK,
   loadAppState,
   saveAppState
 } from '../utils/storage';
@@ -197,18 +196,26 @@ export function useTrackerState() {
   const recordExport = (exportedAt: string = new Date().toISOString()) =>
     dispatch({ type: 'RECORD_EXPORT', exportedAt });
 
+  const completeOnboarding = () => dispatch({ type: 'COMPLETE_ONBOARDING' });
+
+  const addHabitsBatch = (habits: Habit[]) =>
+    dispatch({ type: 'ADD_HABITS_BATCH', habits });
+
   const restoreBackup = (payload: BackupPayload) =>
     dispatch({ type: 'RESTORE_BACKUP', payload });
 
   const resetDemoData = () => {
     const today = new Date();
-    const { habitLogs, salahLogs } = generateSeedData();
+    const freshSalah: Habit = {
+      ...DEFAULT_SALAH_HABIT,
+      createdAt: formatDateKey(today)
+    };
     dispatch({
       type: 'RESET_DEMO_DATA',
-      habits: INITIAL_HABITS,
-      habitLogs,
-      salahLogs,
-      qazaBank: INITIAL_QAZA_BANK,
+      habits: [freshSalah],
+      habitLogs: { [freshSalah.id]: {} },
+      salahLogs: {},
+      qazaBank: { ...EMPTY_QAZA_BANK, history: [] },
       month: today.getMonth(),
       year: today.getFullYear()
     });
@@ -240,6 +247,8 @@ export function useTrackerState() {
     setFastingLog,
     adjustQazaFasts,
     recordExport,
+    completeOnboarding,
+    addHabitsBatch,
     restoreBackup,
     resetDemoData
   };

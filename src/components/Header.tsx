@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Moon, Sun, Volume2, VolumeX, Plus, Download, Upload, RotateCcw,
-  MoreHorizontal, Compass, Smartphone, FileSpreadsheet, Keyboard
+  MoreHorizontal, Compass, Smartphone, FileSpreadsheet, Keyboard, BookOpen
 } from 'lucide-react';
 import { AppState } from '../types';
 
@@ -10,6 +10,7 @@ interface HeaderProps {
   onViewChange: (view: AppState['activeView']) => void;
   onOpenNewHabitModal: () => void;
   onOpenPrayerSettings: () => void;
+  onOpenTour: () => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
   theme: 'light' | 'dark';
@@ -38,6 +39,7 @@ export const Header: React.FC<HeaderProps> = ({
   onViewChange,
   onOpenNewHabitModal,
   onOpenPrayerSettings,
+  onOpenTour,
   soundEnabled,
   onToggleSound,
   theme,
@@ -180,6 +182,18 @@ export const Header: React.FC<HeaderProps> = ({
                   <Compass className="w-3.5 h-3.5 text-accent" />
                   <span>Offline Prayer Times</span>
                 </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenTour();
+                  }}
+                  className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-ink hover:bg-surface-subtle transition-colors"
+                >
+                  <BookOpen className="w-3.5 h-3.5 text-accent" />
+                  <span>Quick Tour</span>
+                </button>
                 {showInstallOption && (
                   <button
                     type="button"
@@ -254,7 +268,7 @@ export const Header: React.FC<HeaderProps> = ({
                   className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-missed hover:bg-missed-soft transition-colors"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reset to Sample Data</span>
+                  <span>Reset Journal</span>
                 </button>
               </div>
             )}

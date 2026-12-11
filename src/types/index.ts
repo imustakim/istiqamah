@@ -155,4 +155,5 @@ export interface AppState {
   soundEnabled: boolean;
   theme: 'light' | 'dark';
   lastExportedAt?: string;
+  onboardingCompleted?: boolean;
 }

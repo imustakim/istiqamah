@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { AppState } from '../types';
 import {
+  DEFAULT_SALAH_HABIT,
   INITIAL_HABITS,
   INITIAL_QAZA_BANK,
+  createFreshAppState,
   exportDataAsCSV,
-  generateSeedData,
+  loadAppState,
   needsBackupReminder,
   validateBackupPayload
 } from './storage';
 
 describe('validateBackupPayload', () => {
-  it('accepts valid seed backup data including optional archived, targetPerMonth, and witr history', () => {
-    const { habitLogs, salahLogs } = generateSeedData();
+  it('accepts valid backup data including optional archived, targetPerMonth, and witr history', () => {
     const payload = {
       habits: [
         ...INITIAL_HABITS,
@@ -27,8 +28,18 @@ describe('validateBackupPayload', () => {
           createdAt: '2026-12-01'
         }
       ],
-      habitLogs,
-      salahLogs,
+      habitLogs: {
+        [DEFAULT_SALAH_HABIT.id]: { '2026-12-10': 'done' as const }
+      },
+      salahLogs: {
+        '2026-12-10': {
+          fajr: 'jamaah' as const,
+          dhuhr: 'completed' as const,
+          asr: 'completed' as const,
+          maghrib: 'completed' as const,
+          isha: 'completed' as const
+        }
+      },
       qazaBank: {
         ...INITIAL_QAZA_BANK,
         history: [{ date: '2026-12-10', prayer: 'witr' as const, type: 'repaid' as const, count: 2 }]
@@ -265,5 +276,53 @@ describe('needsBackupReminder', () => {
         now
       )
     ).toBe(true);
+  });
+});
+
+describe('createFreshAppState & returning-user loadAppState', () => {
+  it('creates a clean first-time state with only Daily Salah and onboarding pending', () => {
+    const fresh = createFreshAppState(new Date(2026, 11, 11));
+    expect(fresh.habits).toHaveLength(1);
+    expect(fresh.habits[0].isSalah).toBe(true);
+    expect(fresh.habitLogs['salah-daily']).toEqual({});
+    expect(fresh.salahLogs).toEqual({});
+    expect(fresh.qazaBank).toEqual({
+      fajr: 0,
+      dhuhr: 0,
+      asr: 0,
+      maghrib: 0,
+      isha: 0,
+      witr: 0,
+      history: []
+    });
+    expect(fresh.onboardingCompleted).toBe(false);
+  });
+
+  it('marks pre-existing saved localStorage data as onboardingCompleted=true for returning users', () => {
+    const legacySaved = {
+      habits: [DEFAULT_SALAH_HABIT],
+      habitLogs: { [DEFAULT_SALAH_HABIT.id]: { '2026-12-10': 'done' } },
+      salahLogs: {},
+      qazaBank: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }
+    };
+    const originalStorage = globalThis.localStorage;
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: (key: string) =>
+          key === 'monthly_habit_tracker_v1' ? JSON.stringify(legacySaved) : null,
+        setItem: () => undefined
+      }
+    });
+
+    try {
+      const loaded = loadAppState();
+      expect(loaded.onboardingCompleted).toBe(true);
+    } finally {
+      Object.defineProperty(globalThis, 'localStorage', {
+        configurable: true,
+        value: originalStorage
+      });
+    }
   });
 });

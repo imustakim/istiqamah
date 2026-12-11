@@ -166,4 +166,38 @@ describe('trackerReducer', () => {
     });
     expect(next.lastExportedAt).toBe('2026-12-15T09:30:00.000Z');
   });
+
+  it('completes onboarding and adds starter habits without duplicating existing IDs', () => {
+    let state = createState();
+    state = trackerReducer(state, { type: 'COMPLETE_ONBOARDING' });
+    expect(state.onboardingCompleted).toBe(true);
+
+    const next = trackerReducer(state, {
+      type: 'ADD_HABITS_BATCH',
+      habits: [
+        {
+          id: 'quran-recitation', // already in createState()
+          name: 'Duplicate',
+          category: 'Spiritual',
+          color: '#2F5A4B',
+          icon: 'BookOpen',
+          frequency: 'daily',
+          createdAt: '2026-12-11'
+        },
+        {
+          id: 'daily-walk',
+          name: 'Daily Walk',
+          category: 'Fitness',
+          color: '#7C5D4F',
+          icon: 'Footprints',
+          frequency: 'daily',
+          createdAt: '2026-12-11'
+        }
+      ]
+    });
+
+    expect(next.habits.filter(h => h.id === 'quran-recitation')).toHaveLength(1);
+    expect(next.habits.some(h => h.id === 'daily-walk')).toBe(true);
+    expect(next.habitLogs['daily-walk']).toEqual({});
+  });
 });

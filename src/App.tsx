@@ -29,6 +29,7 @@ import { AnalyticsView } from './components/AnalyticsView';
 import { SalahModal } from './components/SalahModal';
 import { HabitModal } from './components/HabitModal';
 import { PrayerSettingsModal } from './components/PrayerSettingsModal';
+import { OnboardingTour } from './components/OnboardingTour';
 import { InstallAppDialog } from './components/InstallAppDialog';
 import { ShortcutsDialog } from './components/ShortcutsDialog';
 import { ConfirmDialog } from './components/ui/ConfirmDialog';
@@ -61,6 +62,8 @@ export function App() {
     setFastingLog,
     adjustQazaFasts,
     recordExport,
+    completeOnboarding,
+    addHabitsBatch,
     restoreBackup,
     resetDemoData
   } = useTrackerState();
@@ -71,6 +74,7 @@ export function App() {
   const [isHabitModalOpen, setIsHabitModalOpen] = useState(false);
   const [salahModalDateKey, setSalahModalDateKey] = useState<string | null>(null);
   const [isPrayerSettingsOpen, setIsPrayerSettingsOpen] = useState(false);
+  const [isTourOpen, setIsTourOpen] = useState(false);
   const [isInstallDialogOpen, setIsInstallDialogOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -117,7 +121,8 @@ export function App() {
     Boolean(salahModalDateKey) ||
     isPrayerSettingsOpen ||
     isResetConfirmOpen ||
-    isInstallDialogOpen;
+    isInstallDialogOpen ||
+    isTourOpen;
 
   const openNewHabitModal = useCallback(() => {
     setEditingHabit(null);
@@ -144,7 +149,39 @@ export function App() {
 
   const handleSaveHabit = (savedHabit: Habit) => {
     saveHabit(savedHabit);
+    if (!state.onboardingCompleted) {
+      completeOnboarding();
+    }
     setEditingHabit(null);
+  };
+
+  const handleQuickAddHabit = (habit: Habit) => {
+    saveHabit(habit);
+    if (!state.onboardingCompleted) {
+      completeOnboarding();
+    }
+    playCheckSound(state.soundEnabled);
+    showToast(`Added "${habit.name}" to Today.`);
+  };
+
+  const handleFinishTour = (selectedHabits: Habit[], openCreateCustomAfter: boolean = false) => {
+    if (selectedHabits.length > 0) {
+      addHabitsBatch(selectedHabits);
+      showToast(
+        `Added ${selectedHabits.length} ${
+          selectedHabits.length === 1 ? 'habit' : 'habits'
+        } to your journal.`
+      );
+    }
+    completeOnboarding();
+    setIsTourOpen(false);
+    if (openCreateCustomAfter) {
+      openNewHabitModal();
+    }
+  };
+
+  const handleDismissWelcome = () => {
+    completeOnboarding();
   };
 
   const handleArchiveHabit = (habitId: string, archived: boolean) => {
@@ -243,7 +280,7 @@ export function App() {
 
   const handleConfirmReset = () => {
     resetDemoData();
-    showToast('Journal reset to sample data.');
+    showToast('Journal cleared. Starting fresh with Daily Salah.');
   };
 
   const activeHabits = state.habits.filter(h => !h.archived);
@@ -282,6 +319,7 @@ export function App() {
         onViewChange={setView}
         onOpenNewHabitModal={openNewHabitModal}
         onOpenPrayerSettings={() => setIsPrayerSettingsOpen(true)}
+        onOpenTour={() => setIsTourOpen(true)}
         soundEnabled={state.soundEnabled}
         onToggleSound={toggleSound}
         theme={state.theme}
@@ -420,6 +458,11 @@ export function App() {
               onOpenSalahTab={() => setView('salah')}
               onOpenPrayerSettings={() => setIsPrayerSettingsOpen(true)}
               onSoundTrigger={() => playCheckSound(state.soundEnabled)}
+              showWelcomeStrip={!state.onboardingCompleted}
+              onStartTour={() => setIsTourOpen(true)}
+              onDismissWelcome={handleDismissWelcome}
+              onOpenNewHabitModal={openNewHabitModal}
+              onQuickAddHabit={handleQuickAddHabit}
             />
           )}
 
@@ -448,6 +491,7 @@ export function App() {
               onReorderHabit={(habitId, direction) =>
                 reorderHabit(habitId, direction, visibleHabitIds)
               }
+              onOpenNewHabitModal={openNewHabitModal}
             />
           )}
 
@@ -490,6 +534,7 @@ export function App() {
               selectedMonth={state.selectedMonth}
               selectedYear={state.selectedYear}
               onMonthChange={setMonth}
+              onGoToToday={() => setView('today')}
             />
           )}
         </div>
@@ -550,13 +595,29 @@ export function App() {
 
       <ConfirmDialog
         isOpen={isResetConfirmOpen}
-        title="Reset journal to sample data?"
-        description="This replaces your current habits, Salah records, and Qaza counts with starter demo data. Export a JSON backup first if you want to keep your history."
+        title="Reset journal to a clean slate?"
+        description="This clears your logged habits, Salah records, reflections, and Qaza counts, leaving only Daily Salah ready. Export a JSON backup first if you want to keep your history."
         confirmLabel="Reset Journal"
         tone="danger"
         onConfirm={handleConfirmReset}
         onCancel={() => setIsResetConfirmOpen(false)}
       />
+
+      {isTourOpen && (
+        <OnboardingTour
+          isOpen={isTourOpen}
+          existingHabitIds={new Set(state.habits.map(h => h.id))}
+          onClose={() => {
+            completeOnboarding();
+            setIsTourOpen(false);
+          }}
+          onFinish={handleFinishTour}
+          onOpenPrayerSettings={() => {
+            setIsTourOpen(false);
+            setIsPrayerSettingsOpen(true);
+          }}
+        />
+      )}
 
       <InstallAppDialog
         isOpen={isInstallDialogOpen}

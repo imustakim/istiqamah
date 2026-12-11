@@ -2,7 +2,7 @@ import React, { useId, useRef, useState } from 'react';
 import {
   Check, Minus, Edit2, Trash2, Crosshair, Shield,
   ArrowUp, ArrowDown, Archive, RotateCcw, ArrowUpDown, X,
-  ChevronLeft, ChevronRight
+  ChevronLeft, ChevronRight, Plus
 } from 'lucide-react';
 import {
   Habit,
@@ -48,6 +48,7 @@ interface MonthlyMatrixProps {
   onDeleteHabit: (habitId: string) => void;
   onArchiveHabit: (habitId: string, archived: boolean) => void;
   onReorderHabit: (habitId: string, direction: 'up' | 'down') => void;
+  onOpenNewHabitModal?: () => void;
 }
 
 interface HabitDayCellButtonProps {
@@ -290,7 +291,8 @@ export const MonthlyMatrix: React.FC<MonthlyMatrixProps> = ({
   onEditHabit,
   onDeleteHabit,
   onArchiveHabit,
-  onReorderHabit
+  onReorderHabit,
+  onOpenNewHabitModal
 }) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const stickyColRef = useRef<HTMLTableCellElement>(null);
@@ -367,34 +369,36 @@ export const MonthlyMatrix: React.FC<MonthlyMatrixProps> = ({
               onMonthChange={onMonthChange}
             />
 
-            {/* Category Filter Links */}
-            <div className="flex items-center gap-3.5 overflow-x-auto no-scrollbar text-xs pb-0.5">
-              <button
-                type="button"
-                onClick={() => onFilterChange('all')}
-                className={`whitespace-nowrap touch-manipulation transition-colors ${
-                  filterCategory === 'all'
-                    ? 'text-ink font-medium underline underline-offset-4 decoration-accent'
-                    : 'text-ink-faint hover:text-ink-muted'
-                }`}
-              >
-                All ({totalHabitsCount})
-              </button>
-              {categories.map(cat => (
+            {/* Category Filter Links (only when multiple categories exist) */}
+            {categories.length > 1 && (
+              <div className="flex items-center gap-3.5 overflow-x-auto no-scrollbar text-xs pb-0.5">
                 <button
-                  key={cat}
                   type="button"
-                  onClick={() => onFilterChange(cat)}
+                  onClick={() => onFilterChange('all')}
                   className={`whitespace-nowrap touch-manipulation transition-colors ${
-                    filterCategory === cat
+                    filterCategory === 'all'
                       ? 'text-ink font-medium underline underline-offset-4 decoration-accent'
                       : 'text-ink-faint hover:text-ink-muted'
                   }`}
                 >
-                  {cat}
+                  All ({totalHabitsCount})
                 </button>
-              ))}
-            </div>
+                {categories.map(cat => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => onFilterChange(cat)}
+                    className={`whitespace-nowrap touch-manipulation transition-colors ${
+                      filterCategory === cat
+                        ? 'text-ink font-medium underline underline-offset-4 decoration-accent'
+                        : 'text-ink-faint hover:text-ink-muted'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 text-xs">
@@ -1062,6 +1066,22 @@ export const MonthlyMatrix: React.FC<MonthlyMatrixProps> = ({
                 </tfoot>
               </table>
             </div>
+
+            {habits.length === 1 && habits[0]?.isSalah && onOpenNewHabitModal && (
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted">
+                <span>
+                  Track personal habits alongside Salah whenever you&apos;re ready.
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenNewHabitModal}
+                  className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline touch-manipulation"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add a habit</span>
+                </button>
+              </div>
+            )}
           </>
         )}
       </section>
