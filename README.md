@@ -2,7 +2,7 @@
 
 **Daily Salah & Habit Companion** — A calm, local-first web application designed to support consistency in daily prayers, Sunnah practices, personal habits, and quiet evening reflection.
 
-Built with React 19, TypeScript, Tailwind CSS v4, and `adhan`, Istiqāmah runs entirely in your browser with offline support and zero accounts, trackers, or cloud storage.
+Built with React 19, TypeScript, Tailwind CSS v4, and `adhan`, Istiqāmah runs client-side in your browser with offline support and zero accounts or cloud user storage.
 
 ---
 
@@ -39,8 +39,8 @@ Built with React 19, TypeScript, Tailwind CSS v4, and `adhan`, Istiqāmah runs e
 
 ## Privacy & Local Storage
 
-- **100% Client-Side**: All habits, prayer logs, Qaza counts, reflections, and location coordinates stay inside browser `localStorage`.
-- **Zero Backend or Tracking**: No authentication, no analytics scripts, and no external network calls for prayer calculations (Google Fonts are cached locally by the service worker after initial fetch).
+- **100% Local User Data**: All habits, prayer logs, Qaza counts, reflections, and location coordinates stay exclusively inside browser `localStorage`.
+- **Zero Accounts or Cloud Storage**: No authentication and zero external network calls for prayer calculations (Google Fonts are cached locally by the service worker after initial fetch). Anonymous, cookieless Vercel Web Analytics is enabled for basic aggregate page-view counts when hosted on Vercel.
 
 ---
 
