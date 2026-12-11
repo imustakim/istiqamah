@@ -295,7 +295,7 @@ export function App() {
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
       />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-24 md:pb-12">
+      <main className="flex-1 max-w-6xl w-full mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-[calc(6.25rem+env(safe-area-inset-bottom))] md:pb-12">
         {needRefresh && (
           <div
             role="status"

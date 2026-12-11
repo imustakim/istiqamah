@@ -3,6 +3,7 @@ import { Habit, HabitLogs, SalahLogs } from '../types';
 import {
   calculateHabitStreak,
   getHabitMonthlyStats,
+  getMonthWeeks,
   getSalahDailyScore,
   getWeekdayRhythm,
   getYearlyHeatmapData,
@@ -172,5 +173,28 @@ describe('dateUtils', () => {
     const rhythm = getWeekdayRhythm([habit], logs, {}, 2026, 11, [], new Date(2026, 11, 11));
     expect(rhythm).toHaveLength(7);
     expect(rhythm[1].done).toBe(1); // Monday
+  });
+
+  it('partitions months into Sun-Sat calendar weeks with null padding and preserves leap years', () => {
+    // December 2026: Dec 1 is Tuesday (dayOfWeek 2), 31 days total, Dec 11 in week index 1
+    const decWeeks = getMonthWeeks(2026, 11, new Date(2026, 11, 11));
+    expect(decWeeks).toHaveLength(5);
+    decWeeks.forEach(w => expect(w.days).toHaveLength(7));
+    expect(decWeeks[0].days[0]).toBeNull();
+    expect(decWeeks[0].days[1]).toBeNull();
+    expect(decWeeks[0].days[2]?.dayNumber).toBe(1);
+    expect(decWeeks[0].label).toBe('Dec 1–5');
+    expect(decWeeks[1].hasToday).toBe(true);
+    expect(decWeeks[1].label).toBe('Dec 6–12');
+    const decInMonthCount = decWeeks.flatMap(w => w.days).filter(Boolean).length;
+    expect(decInMonthCount).toBe(31);
+
+    // Leap year February 2024: 29 days, starts Thursday (4) -> 5 weeks, trailing days null
+    const feb2024 = getMonthWeeks(2024, 1, new Date(2024, 1, 10));
+    expect(feb2024.flatMap(w => w.days).filter(Boolean)).toHaveLength(29);
+    // Standard February 2026: 28 days, starts Sunday (0) -> exactly 4 weeks
+    const feb2026 = getMonthWeeks(2026, 1, new Date(2026, 1, 10));
+    expect(feb2026).toHaveLength(4);
+    expect(feb2026.flatMap(w => w.days).filter(Boolean)).toHaveLength(28);
   });
 });

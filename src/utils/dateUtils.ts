@@ -17,7 +17,7 @@ export function getDaysInMonth(year: number, monthIndex: number): number {
   return new Date(year, monthIndex + 1, 0).getDate();
 }
 
-export function getMonthDaysArray(year: number, monthIndex: number): Array<{
+export interface MonthDayItem {
   dayNumber: number;
   dateKey: string;
   dayOfWeek: number; // 0 = Sun, 1 = Mon, ...
@@ -25,13 +25,26 @@ export function getMonthDaysArray(year: number, monthIndex: number): Array<{
   isToday: boolean;
   isPastOrToday: boolean;
   dayNameShort: string;
-}> {
-  const totalDays = getDaysInMonth(year, monthIndex);
-  const todayKey = formatDateKey(new Date());
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
+}
 
-  const days = [];
+export interface MonthWeekGroup {
+  weekIndex: number;
+  label: string;
+  days: Array<MonthDayItem | null>;
+  hasToday: boolean;
+}
+
+export function getMonthDaysArray(
+  year: number,
+  monthIndex: number,
+  referenceDate: Date = new Date()
+): MonthDayItem[] {
+  const totalDays = getDaysInMonth(year, monthIndex);
+  const ref = new Date(referenceDate);
+  ref.setHours(0, 0, 0, 0);
+  const todayKey = formatDateKey(ref);
+
+  const days: MonthDayItem[] = [];
   const dayNames = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
   for (let d = 1; d <= totalDays; d++) {
@@ -41,7 +54,7 @@ export function getMonthDaysArray(year: number, monthIndex: number): Array<{
     const dayOfWeek = date.getDay();
     const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
     const isToday = dateKey === todayKey;
-    const isPastOrToday = date.getTime() <= now.getTime();
+    const isPastOrToday = date.getTime() <= ref.getTime();
 
     days.push({
       dayNumber: d,
@@ -55,6 +68,53 @@ export function getMonthDaysArray(year: number, monthIndex: number): Array<{
   }
 
   return days;
+}
+
+/**
+ * Partitions a calendar month into Sunday-to-Saturday 7-column week rows with null padding
+ * for leading and trailing out-of-month slots.
+ */
+export function getMonthWeeks(
+  year: number,
+  monthIndex: number,
+  referenceDate: Date = new Date()
+): MonthWeekGroup[] {
+  const monthDays = getMonthDaysArray(year, monthIndex, referenceDate);
+  if (monthDays.length === 0) return [];
+
+  const leadingEmpty = monthDays[0].dayOfWeek;
+  const padded: Array<MonthDayItem | null> = [
+    ...Array<null>(leadingEmpty).fill(null),
+    ...monthDays
+  ];
+  while (padded.length % 7 !== 0) {
+    padded.push(null);
+  }
+
+  const shortMonth = getMonthName(monthIndex).slice(0, 3);
+  const weeks: MonthWeekGroup[] = [];
+
+  for (let i = 0; i < padded.length; i += 7) {
+    const slice = padded.slice(i, i + 7);
+    const inMonth = slice.filter((d): d is MonthDayItem => d !== null);
+    const first = inMonth[0];
+    const last = inMonth[inMonth.length - 1];
+    const label =
+      first && last
+        ? first.dayNumber === last.dayNumber
+          ? `${shortMonth} ${first.dayNumber}`
+          : `${shortMonth} ${first.dayNumber}–${last.dayNumber}`
+        : shortMonth;
+
+    weeks.push({
+      weekIndex: weeks.length,
+      label,
+      days: slice,
+      hasToday: inMonth.some(d => d.isToday)
+    });
+  }
+
+  return weeks;
 }
 
 export function getMonthName(monthIndex: number): string {

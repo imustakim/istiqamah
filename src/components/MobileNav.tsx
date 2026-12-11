@@ -22,7 +22,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeView, onViewChange }
   return (
     <nav
       aria-label="Mobile navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-canvas/95 backdrop-blur-md border-t border-rule pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-canvas/95 backdrop-blur-md border-t border-rule pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
     >
       <div className="grid grid-cols-4">
         {MOBILE_TABS.map(({ id, label, icon: Icon }) => {
@@ -33,7 +33,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeView, onViewChange }
               type="button"
               onClick={() => onViewChange(id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex flex-col items-center justify-center gap-1 min-h-[54px] py-2 text-[11px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
+              className={`relative touch-manipulation flex flex-col items-center justify-center gap-1 min-h-[54px] py-2 text-[11px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
                 isActive ? 'text-accent' : 'text-ink-faint hover:text-ink-muted'
               }`}
             >
