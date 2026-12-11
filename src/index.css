@@ -4,7 +4,7 @@
 
 /*
  * Istiqāmah Design System — Architectural Quietude
- * Two coherent expressions of one mineral neutral spine + one singular accent (Cypress Sage).
+ * Two coherent expressions of one mineral neutral spine + one singular accent (Burnished Brass).
  */
 :root {
   /* Daylight Alabaster */
@@ -20,11 +20,11 @@
   --ink-secondary: #575753;
   --ink-faint: #767670;
 
-  /* Singular calibrated accent: Cypress Sage */
-  --accent-primary: #2f5a4b;
-  --accent-primary-hover: #25483c;
-  --accent-soft: #e7efec;
-  --accent-ink: #f8f8f7;
+  /* Singular calibrated accent: Burnished Antique Brass */
+  --accent-primary: #8a6427;
+  --accent-primary-hover: #71511e;
+  --accent-soft: #f4efe4;
+  --accent-ink: #faf8f4;
 
   /* Restrained tonal semantic cues */
   --status-warn: #9c4a3b;
@@ -49,11 +49,11 @@
   --ink-secondary: #989b99;
   --ink-faint: #7c807e;
 
-  /* Singular calibrated accent: Muted Cypress Sage */
-  --accent-primary: #7fa393;
-  --accent-primary-hover: #90b2a3;
-  --accent-soft: #1b2622;
-  --accent-ink: #101412;
+  /* Singular calibrated accent: Warm Burnished Brass */
+  --accent-primary: #c29b52;
+  --accent-primary-hover: #d1ad68;
+  --accent-soft: #241e14;
+  --accent-ink: #14120e;
 
   --status-warn: #d97c6d;
   --status-warn-soft: #2a1c1a;

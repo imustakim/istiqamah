@@ -1,6 +1,6 @@
 import confetti from 'canvas-confetti';
 
-const SAGE_PALETTE = ['#2F5A4B', '#7FA393', '#8C8C86', '#E4E4DF', '#141413'];
+const BRASS_PALETTE = ['#8A6427', '#C29B52', '#8C8C86', '#E4E4DF', '#141413'];
 
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return true;
@@ -22,7 +22,7 @@ export function fireMilestoneCelebration() {
       scalar: 0.78,
       ticks: 130,
       origin: { y: 0.8 },
-      colors: SAGE_PALETTE
+      colors: BRASS_PALETTE
     });
   } catch {
     // Ignore in environments without canvas

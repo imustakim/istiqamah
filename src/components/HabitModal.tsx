@@ -26,7 +26,7 @@ const CATEGORIES: HabitCategory[] = [
 ];
 
 const MINERAL_SWATCHES = [
-  { label: 'Cypress Sage', hex: '#2F5A4B' },
+  { label: 'Burnished Brass', hex: '#8A6427' },
   { label: 'Pine Slate', hex: '#2A6F6D' },
   { label: 'Harbor Slate', hex: '#3F6C7A' },
   { label: 'Steel Graphite', hex: '#5B6472' },
@@ -47,7 +47,7 @@ const PRESETS: Array<{
     name: 'Quran Memorization / Hifz',
     category: 'Spiritual',
     icon: 'BookOpen',
-    color: '#2F5A4B',
+    color: '#8A6427',
     desc: 'Review 1 page and memorize new verses'
   },
   {
@@ -110,7 +110,7 @@ export const HabitModal: React.FC<HabitModalProps> = ({
   const [targetPerMonthInput, setTargetPerMonthInput] = useState(
     initialHabit?.targetPerMonth ? String(initialHabit.targetPerMonth) : ''
   );
-  const [color, setColor] = useState(initialHabit?.color ?? '#2F5A4B');
+  const [color, setColor] = useState(initialHabit?.color ?? '#8A6427');
   const [icon, setIcon] = useState(initialHabit?.icon ?? 'Sparkles');
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
 

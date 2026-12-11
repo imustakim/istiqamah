@@ -244,7 +244,7 @@ export const DEFAULT_SALAH_HABIT: Habit = {
   name: 'Daily Salah (5 Prayers)',
   description: 'Fajr, Dhuhr, Asr, Maghrib, Isha with on-time and Jamaah logging',
   category: 'Spiritual',
-  color: '#2F5A4B',
+  color: '#8A6427',
   icon: 'Moon',
   frequency: 'daily',
   isSalah: true,
