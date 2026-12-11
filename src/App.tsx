@@ -65,6 +65,7 @@ export function App() {
     completeOnboarding,
     addHabitsBatch,
     restoreBackup,
+    startFreshWithHabits,
     resetDemoData
   } = useTrackerState();
 
@@ -175,6 +176,26 @@ export function App() {
     }
     completeOnboarding();
     setIsTourOpen(false);
+    if (openCreateCustomAfter) {
+      openNewHabitModal();
+    }
+  };
+
+  const handleClearSampleData = (
+    selectedHabits: Habit[] = [],
+    openCreateCustomAfter: boolean = false
+  ) => {
+    startFreshWithHabits(selectedHabits);
+    setIsTourOpen(false);
+    if (selectedHabits.length > 0) {
+      showToast(
+        `Sample data cleared. Starting fresh with Daily Salah and ${selectedHabits.length} ${
+          selectedHabits.length === 1 ? 'habit' : 'habits'
+        }.`
+      );
+    } else {
+      showToast('Sample data cleared. Starting fresh with Daily Salah.');
+    }
     if (openCreateCustomAfter) {
       openNewHabitModal();
     }
@@ -460,6 +481,7 @@ export function App() {
               onSoundTrigger={() => playCheckSound(state.soundEnabled)}
               showWelcomeStrip={!state.onboardingCompleted}
               onStartTour={() => setIsTourOpen(true)}
+              onClearSampleData={() => handleClearSampleData()}
               onDismissWelcome={handleDismissWelcome}
               onOpenNewHabitModal={openNewHabitModal}
               onQuickAddHabit={handleQuickAddHabit}
@@ -595,9 +617,9 @@ export function App() {
 
       <ConfirmDialog
         isOpen={isResetConfirmOpen}
-        title="Reset journal to a clean slate?"
-        description="This clears your logged habits, Salah records, reflections, and Qaza counts, leaving only Daily Salah ready. Export a JSON backup first if you want to keep your history."
-        confirmLabel="Reset Journal"
+        title="Clear data and start fresh?"
+        description="This wipes sample or existing habits, Salah records, reflections, and Qaza counts, leaving only Daily Salah ready. Export a JSON backup first if you want to keep your history."
+        confirmLabel="Clear & Start Fresh"
         tone="danger"
         onConfirm={handleConfirmReset}
         onCancel={() => setIsResetConfirmOpen(false)}
@@ -607,11 +629,13 @@ export function App() {
         <OnboardingTour
           isOpen={isTourOpen}
           existingHabitIds={new Set(state.habits.map(h => h.id))}
+          isFirstTimeSampleMode={!state.onboardingCompleted}
           onClose={() => {
             completeOnboarding();
             setIsTourOpen(false);
           }}
           onFinish={handleFinishTour}
+          onClearSampleData={handleClearSampleData}
           onOpenPrayerSettings={() => {
             setIsTourOpen(false);
             setIsPrayerSettingsOpen(true);

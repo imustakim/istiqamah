@@ -7,6 +7,7 @@ import {
   Compass,
   LayoutGrid,
   Plus,
+  RotateCcw,
   ShieldCheck,
   X
 } from 'lucide-react';
@@ -18,8 +19,10 @@ import { Dialog } from './ui/Dialog';
 interface OnboardingTourProps {
   isOpen: boolean;
   existingHabitIds: ReadonlySet<string>;
+  isFirstTimeSampleMode: boolean;
   onClose: () => void;
   onFinish: (selectedHabits: Habit[], openCreateCustomAfter?: boolean) => void;
+  onClearSampleData: (selectedHabits: Habit[], openCreateCustomAfter?: boolean) => void;
   onOpenPrayerSettings: () => void;
 }
 
@@ -28,8 +31,10 @@ const TOTAL_STEPS = 4;
 export const OnboardingTour: React.FC<OnboardingTourProps> = ({
   isOpen,
   existingHabitIds,
+  isFirstTimeSampleMode,
   onClose,
   onFinish,
+  onClearSampleData,
   onOpenPrayerSettings
 }) => {
   const titleId = useId();
@@ -57,9 +62,13 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
     onFinish(buildSelectedHabits(), openCreateCustomAfter);
   };
 
-  const availableSuggestions = STARTER_HABIT_SUGGESTIONS.filter(
-    item => !existingHabitIds.has(item.id)
-  );
+  const handleClearSample = (openCreateCustomAfter: boolean = false) => {
+    onClearSampleData(buildSelectedHabits(), openCreateCustomAfter);
+  };
+
+  const availableSuggestions = isFirstTimeSampleMode
+    ? STARTER_HABIT_SUGGESTIONS
+    : STARTER_HABIT_SUGGESTIONS.filter(item => !existingHabitIds.has(item.id));
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} labelledBy={titleId} maxWidthClass="max-w-lg">
@@ -105,10 +114,17 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
                 </span>
               </div>
               <p className="text-xs text-ink-muted mt-1.5 leading-relaxed">
-                Your five daily prayers are ready on <span className="text-ink font-medium">Today</span>{' '}
-                from the start. Tap <span className="text-ink font-medium">Mark</span> for individual
-                prayers, <span className="text-ink font-medium">J</span> for Jama&apos;ah, or open{' '}
+                Your five daily prayers lead every view on <span className="text-ink font-medium">Today</span>.
+                Tap <span className="text-ink font-medium">Mark</span> for individual prayers,{' '}
+                <span className="text-ink font-medium">J</span> for Jama&apos;ah, or open{' '}
                 <span className="text-ink font-medium">Full log</span> for notes and Sunnah prayers.
+                {isFirstTimeSampleMode && (
+                  <>
+                    {' '}
+                    You&apos;re currently viewing sample data—we&apos;ll show how to clear it for
+                    your own journal in Step 4.
+                  </>
+                )}
               </p>
             </div>
 
@@ -190,8 +206,17 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
                 </span>
               </div>
               <p className="text-xs text-ink-muted mt-1.5 leading-relaxed">
-                Start small and stay consistent. Pick any optional habits below to begin with, or
-                leave everything blank and create your own whenever you&apos;re ready.
+                {isFirstTimeSampleMode ? (
+                  <>
+                    When you clear the sample data, you can bring along any starter habits below—or
+                    start with only Daily Salah and create your own.
+                  </>
+                ) : (
+                  <>
+                    Start small and stay consistent. Pick any optional habits below to begin with,
+                    or leave everything blank and create your own whenever you&apos;re ready.
+                  </>
+                )}
               </p>
             </div>
 
@@ -250,7 +275,10 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
               </h2>
               <p className="text-xs text-ink-muted mt-1.5 leading-relaxed">
                 Istiqāmah stays quiet on <span className="text-ink font-medium">Today</span>, with
-                three deeper views ready in your bottom bar whenever helpful:
+                three deeper views ready in your navigation bar
+                {isFirstTimeSampleMode
+                  ? '—all preloaded with sample entries so you can preview a full month before starting fresh:'
+                  : ' whenever helpful:'}
               </p>
             </div>
 
@@ -297,7 +325,9 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-accent shrink-0" />
                 <h2 id={titleId} className="text-lg font-medium tracking-tight text-ink">
-                  Private, Offline &amp; Yours
+                  {isFirstTimeSampleMode
+                    ? 'Ready for Your Own Journal'
+                    : 'Private, Offline & Yours'}
                 </h2>
               </div>
               <p className="text-xs text-ink-muted mt-1.5 leading-relaxed">
@@ -306,19 +336,42 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
               </p>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-surface-subtle/60 border border-rule text-xs text-ink-muted space-y-1.5">
-              <p>
-                You can export JSON backups or CSV history anytime from the{' '}
-                <span className="text-ink font-medium">···</span> menu, or revisit this guide via{' '}
-                <span className="text-ink font-medium">Quick Tour</span>.
-              </p>
-              {selectedIds.length > 0 && (
-                <p className="text-accent font-medium pt-1">
-                  Ready to add {selectedIds.length}{' '}
-                  {selectedIds.length === 1 ? 'selected habit' : 'selected habits'} to Today.
+            {isFirstTimeSampleMode ? (
+              <div className="p-3.5 rounded-lg bg-accent-soft border border-accent/35 text-xs space-y-2">
+                <div className="flex items-center gap-2 text-ink font-medium">
+                  <RotateCcw className="w-3.5 h-3.5 text-accent shrink-0" />
+                  <span>Clear sample data to begin with a clean slate</span>
+                </div>
+                <p className="text-ink-muted leading-relaxed">
+                  You&apos;re currently viewing sample data across Today, Journal, Salah, and
+                  Reflection. Tap{' '}
+                  <span className="text-ink font-medium">Clear sample data &amp; start fresh</span>{' '}
+                  below to wipe the sample history and keep only Daily Salah
+                  {selectedIds.length > 0
+                    ? ` plus your ${selectedIds.length} selected ${
+                        selectedIds.length === 1 ? 'habit' : 'habits'
+                      }.`
+                    : '.'}{' '}
+                  If you explore longer first, you can clear anytime via{' '}
+                  <span className="text-ink font-medium">··· → Clear &amp; Start Fresh</span>.
                 </p>
-              )}
-            </div>
+              </div>
+            ) : (
+              <div className="p-3.5 rounded-lg bg-surface-subtle/60 border border-rule text-xs text-ink-muted space-y-1.5">
+                <p>
+                  You can export JSON backups, import data, or wipe everything cleanly via{' '}
+                  <span className="text-ink font-medium">··· → Clear &amp; Start Fresh</span>,
+                  and revisit this guide anytime via{' '}
+                  <span className="text-ink font-medium">Quick Tour</span>.
+                </p>
+                {selectedIds.length > 0 && (
+                  <p className="text-accent font-medium pt-1">
+                    Ready to add {selectedIds.length}{' '}
+                    {selectedIds.length === 1 ? 'selected habit' : 'selected habits'} to Today.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -344,7 +397,7 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
           </button>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {step < TOTAL_STEPS - 1 ? (
             <button
               type="button"
@@ -354,6 +407,36 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
               <span>Next</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
+          ) : isFirstTimeSampleMode ? (
+            <>
+              <button
+                type="button"
+                onClick={() => handleComplete(false)}
+                className="px-3 py-2 rounded-lg text-ink-faint hover:text-ink text-xs font-medium touch-manipulation transition-colors"
+              >
+                Keep exploring
+              </button>
+              <button
+                type="button"
+                onClick={() => handleClearSample(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-rule-strong bg-surface hover:border-ink text-ink text-xs font-medium touch-manipulation transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Clear &amp; create my own</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleClearSample(false)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-xs font-medium touch-manipulation transition-all active:scale-[0.98]"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>
+                  {selectedIds.length > 0
+                    ? `Clear sample & add ${selectedIds.length}`
+                    : 'Clear sample data & start fresh'}
+                </span>
+              </button>
+            </>
           ) : (
             <>
               <button

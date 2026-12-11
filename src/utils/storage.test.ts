@@ -5,6 +5,7 @@ import {
   INITIAL_HABITS,
   INITIAL_QAZA_BANK,
   createFreshAppState,
+  createSampleAppState,
   exportDataAsCSV,
   loadAppState,
   needsBackupReminder,
@@ -279,7 +280,39 @@ describe('needsBackupReminder', () => {
   });
 });
 
-describe('createFreshAppState & returning-user loadAppState', () => {
+describe('createSampleAppState, createFreshAppState & loadAppState', () => {
+  it('creates a populated sample-data first-time state with onboarding pending', () => {
+    const sample = createSampleAppState(new Date(2026, 11, 11));
+    expect(sample.habits.length).toBe(INITIAL_HABITS.length);
+    expect(Object.keys(sample.salahLogs).length).toBeGreaterThan(0);
+    expect(Object.keys(sample.habitLogs['salah-daily'] || {}).length).toBeGreaterThan(0);
+    expect(sample.qazaBank.fajr).toBe(INITIAL_QAZA_BANK.fajr);
+    expect(sample.onboardingCompleted).toBe(false);
+  });
+
+  it('returns populated sample data on brand-new empty localStorage', () => {
+    const originalStorage = globalThis.localStorage;
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: () => null,
+        setItem: () => undefined
+      }
+    });
+
+    try {
+      const loaded = loadAppState();
+      expect(loaded.habits.length).toBe(INITIAL_HABITS.length);
+      expect(Object.keys(loaded.salahLogs).length).toBeGreaterThan(0);
+      expect(loaded.onboardingCompleted).toBe(false);
+    } finally {
+      Object.defineProperty(globalThis, 'localStorage', {
+        configurable: true,
+        value: originalStorage
+      });
+    }
+  });
+
   it('creates a clean first-time state with only Daily Salah and onboarding pending', () => {
     const fresh = createFreshAppState(new Date(2026, 11, 11));
     expect(fresh.habits).toHaveLength(1);

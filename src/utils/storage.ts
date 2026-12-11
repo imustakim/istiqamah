@@ -537,6 +537,27 @@ export function createFreshAppState(now: Date = new Date()): AppState {
   };
 }
 
+export function createSampleAppState(now: Date = new Date()): AppState {
+  const seedData = generateSeedData();
+  return {
+    habits: INITIAL_HABITS.map(habit => ({ ...habit })),
+    habitLogs: seedData.habitLogs,
+    salahLogs: seedData.salahLogs,
+    qazaBank: { ...INITIAL_QAZA_BANK, history: [] },
+    reflections: {},
+    pausePeriods: [],
+    fastingLogs: {},
+    qazaFastsDue: 0,
+    selectedMonth: now.getMonth(),
+    selectedYear: now.getFullYear(),
+    activeView: 'today',
+    filterCategory: 'all',
+    soundEnabled: true,
+    theme: 'dark',
+    onboardingCompleted: false
+  };
+}
+
 export function loadAppState(): AppState {
   try {
     const serialized = localStorage.getItem(STORAGE_KEY);
@@ -579,8 +600,8 @@ export function loadAppState(): AppState {
     console.error('Failed to load state from localStorage', e);
   }
 
-  // First-time launch: clean slate with Daily Salah ready and zero clutter
-  return createFreshAppState();
+  // First-time launch: show preloaded sample data so users can explore before clearing
+  return createSampleAppState();
 }
 
 export function saveAppState(state: AppState): boolean {

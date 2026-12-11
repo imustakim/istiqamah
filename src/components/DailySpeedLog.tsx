@@ -56,6 +56,7 @@ interface DailySpeedLogProps {
   onSoundTrigger?: () => void;
   showWelcomeStrip?: boolean;
   onStartTour?: () => void;
+  onClearSampleData?: () => void;
   onDismissWelcome?: () => void;
   onOpenNewHabitModal?: () => void;
   onQuickAddHabit?: (habit: Habit) => void;
@@ -82,6 +83,7 @@ export const DailySpeedLog: React.FC<DailySpeedLogProps> = ({
   onSoundTrigger,
   showWelcomeStrip,
   onStartTour,
+  onClearSampleData,
   onDismissWelcome,
   onOpenNewHabitModal,
   onQuickAddHabit
@@ -176,11 +178,12 @@ export const DailySpeedLog: React.FC<DailySpeedLogProps> = ({
               </span>
             </div>
             <p className="text-xs text-ink-muted leading-relaxed">
-              Start with your five daily prayers, then add personal habits at your own pace.
+              You&apos;re viewing preloaded sample data across all tabs. Take the quick tour or
+              clear the sample data whenever you&apos;re ready to start fresh.
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             {onStartTour && (
               <button
                 type="button"
@@ -188,6 +191,15 @@ export const DailySpeedLog: React.FC<DailySpeedLogProps> = ({
                 className="px-3.5 py-2 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-xs font-medium touch-manipulation transition-all active:scale-[0.98]"
               >
                 Take a quick tour
+              </button>
+            )}
+            {onClearSampleData && (
+              <button
+                type="button"
+                onClick={onClearSampleData}
+                className="px-3 py-2 rounded-lg border border-rule-strong bg-surface hover:border-ink text-ink text-xs font-medium touch-manipulation transition-colors"
+              >
+                Clear sample data
               </button>
             )}
             {onDismissWelcome && (

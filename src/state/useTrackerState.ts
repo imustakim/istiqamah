@@ -4,6 +4,7 @@ import {
   DailySalahLog,
   FastingType,
   Habit,
+  HabitLogs,
   ObligatoryPrayerKey,
   PauseReason,
   PrayerSettings,
@@ -11,8 +12,7 @@ import {
 } from '../types';
 import {
   BackupPayload,
-  DEFAULT_SALAH_HABIT,
-  EMPTY_QAZA_BANK,
+  createFreshAppState,
   loadAppState,
   saveAppState
 } from '../utils/storage';
@@ -204,22 +204,32 @@ export function useTrackerState() {
   const restoreBackup = (payload: BackupPayload) =>
     dispatch({ type: 'RESTORE_BACKUP', payload });
 
-  const resetDemoData = () => {
+  const startFreshWithHabits = (selectedHabits: Habit[] = []) => {
     const today = new Date();
-    const freshSalah: Habit = {
-      ...DEFAULT_SALAH_HABIT,
-      createdAt: formatDateKey(today)
-    };
+    const fresh = createFreshAppState(today);
+    const seenIds = new Set(fresh.habits.map(h => h.id));
+    const extraHabits: Habit[] = [];
+    const habitLogs: HabitLogs = { ...fresh.habitLogs };
+
+    for (const habit of selectedHabits) {
+      if (habit.isSalah || seenIds.has(habit.id)) continue;
+      seenIds.add(habit.id);
+      extraHabits.push(habit);
+      habitLogs[habit.id] = {};
+    }
+
     dispatch({
       type: 'RESET_DEMO_DATA',
-      habits: [freshSalah],
-      habitLogs: { [freshSalah.id]: {} },
-      salahLogs: {},
-      qazaBank: { ...EMPTY_QAZA_BANK, history: [] },
+      habits: [...fresh.habits, ...extraHabits],
+      habitLogs,
+      salahLogs: fresh.salahLogs,
+      qazaBank: fresh.qazaBank,
       month: today.getMonth(),
       year: today.getFullYear()
     });
   };
+
+  const resetDemoData = () => startFreshWithHabits([]);
 
   return {
     state,
@@ -250,6 +260,7 @@ export function useTrackerState() {
     completeOnboarding,
     addHabitsBatch,
     restoreBackup,
+    startFreshWithHabits,
     resetDemoData
   };
 }

@@ -268,7 +268,7 @@ export const Header: React.FC<HeaderProps> = ({
                   className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-missed hover:bg-missed-soft transition-colors"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reset Journal</span>
+                  <span>Clear &amp; Start Fresh</span>
                 </button>
               </div>
             )}
